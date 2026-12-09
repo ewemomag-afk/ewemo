@@ -55,6 +55,15 @@
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
     .formula { font-size: 13px; color: var(--muted); border-left: 3px solid var(--ink); padding: 6px 12px; margin: 18px 0; }
     .formula b { color: var(--ink); }
+    .house { border: 1px dashed var(--ink); border-radius: 12px; padding: 10px 12px; margin: 10px 0 6px; }
+    .house > label.inc { margin: 0; font-weight: 700; color: var(--ink); font-size: 15px; }
+    .house-body { margin-top: 8px; }
+    .house-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 6px; }
+    .house-types label { display: flex; align-items: center; justify-content: center; min-height: 42px; border: 1.5px solid var(--ink); border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .house-types input { position: absolute; opacity: 0; pointer-events: none; }
+    .house-types label:has(input:checked) { background: var(--ink); color: var(--paper); }
+    .house-note { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+    .result .houserow td { border-top: 2px dashed #5a575a; }
     .back { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; text-decoration: none; }
   </style>
 </head>
@@ -109,6 +118,7 @@
       예비비 = 항목 합계 × 예비비 비율 · <b>총 결혼 비용 = 항목 합계 + 예비비</b><br>
       예상 축의금 = 우리 손님 수 × 평균 축의금 (+ 부모님 손님 축의금을 우리 예산에 쓰기로 했다면 부모님 손님 수 × 평균 축의금)<br>
       <b>실제 부담액 = 총 결혼 비용 − 예상 축의금 − 양가 지원금</b><br>
+      신혼집(선택) = (집값·보증금 − 대출) + 세금·중개보수 + 이사·입주 비용. 총 결혼 비용에는 넣지 않고 따로 보여 드려요.<br>
       결과는 입력하신 금액만으로 계산한 값이에요. 이웨모는 업체 시세를 넣지 않았고, "가상 예시" 금액은 계산 연습용으로 만든 숫자예요. 부가세·봉사료 포함 여부는 업체 계약서를 확인해 주세요. 기준일 2026-12-09.
     </p>
 
@@ -216,6 +226,25 @@
 
     function starStr(n) { return "★".repeat(n) + "<i>" + "★".repeat(5 - n) + "</i>"; }
 
+    // 신혼집 (선택). 결혼 비용 총액과 섞지 않고 따로 보여 줌
+    var HOUSE_TYPES = { buy: "매매", jeonse: "전세", wolse: "월세" };
+    var HOUSE_LABEL = {
+      buy:    { price: ["매매가", "집값 전체"], loan: ["주택담보대출", "빌릴 금액"], monthly: ["월 대출 상환액", "원금+이자, 매달"] },
+      jeonse: { price: ["전세 보증금", ""], loan: ["전세자금대출", "빌릴 금액"], monthly: ["월 대출 이자", "매달"] },
+      wolse:  { price: ["월세 보증금", ""], loan: ["보증금 대출", "있는 경우"], monthly: ["월세", "관리비 제외, 매달"] }
+    };
+    var HOUSE_IDS = ["housePrice", "houseLoan", "houseMonthly", "houseFees", "houseMove"];
+    function hRow(id, name, hint, unit) {
+      return '<div class="row" id="row-' + id + '"><label for="' + id + '"><span id="lbl-' + id + '">' + name + '</span><small id="hint-' + id + '">' + hint +
+        '</small></label><div class="unit" data-unit="' + (unit || "만원") + '"><input type="number" id="' + id + '" min="0" step="any" inputmode="decimal"></div></div>';
+    }
+    var HOUSE_HTML = '<div class="house"><label class="inc"><input type="checkbox" id="houseOn">신혼집 비용도 넣을래요</label><div class="house-body" id="house-body" hidden>' +
+      '<div class="house-types" role="radiogroup" aria-label="집 형태">' + Object.keys(HOUSE_TYPES).map(function (k, i) {
+        return '<label><input type="radio" name="houseType" value="' + k + '"' + (i === 1 ? " checked" : "") + '><span>' + HOUSE_TYPES[k] + '</span></label>'; }).join("") + '</div>' +
+      hRow("housePrice", "전세 보증금", "") + hRow("houseLoan", "전세자금대출", "빌릴 금액") + hRow("houseMonthly", "월 대출 이자", "매달") +
+      hRow("houseFees", "세금·중개보수", "취득세(매매), 중개보수 등") + hRow("houseMove", "이사·입주 비용", "이사, 입주 청소 등") +
+      '<p class="house-note">신혼집은 결혼식 비용과 성격이 달라서 총 결혼 비용에 섞지 않고 아래 결과에 따로 보여 드려요. 1억 원은 10000으로 넣어 주세요. 취득세·중개보수는 거래 금액과 지역에 따라 달라지니 계약 전 공인중개사나 위택스에서 확인하세요.</p></div></div>';
+
     // 폼 그리기
     var form = $("form");
     CATS.forEach(function (c, ci) {
@@ -228,6 +257,7 @@
           '"><input type="number" id="' + it[0] + '" min="0" step="any" inputmode="decimal"></div>' +
           (it[4] ? '<label class="inc"><input type="checkbox" id="inc-' + it[0] + '">' + it[4] + ' (따로 더하지 않음)</label>' : "") + "</div>";
       });
+      if (c.id === "home") html = html.replace('<div class="cat-body">', '<div class="cat-body">' + HOUSE_HTML);
       if (c.id === "income") html += '<label class="inc" style="margin:10px 0"><input type="checkbox" id="parentToUs" checked>부모님 손님 축의금도 우리 결혼 비용에 쓰기로 했어요</label>';
       d.innerHTML = html + "</div>"; form.appendChild(d);
     });
@@ -263,7 +293,30 @@
       return { meals: meals, billed: billed, mealTotal: mealTotal, cats: cats, items: items, subtotal: subtotal,
                reserve: reserve, total: total, giftOur: giftOur, giftParent: giftParent, income: income, net: total - income };
     }
-    window.ewemoBudget = { calc: calc, items: ITEMS };
+    // 신혼집 계산: own = 보증금·집값 중 대출 뺀 우리 돈 + 세금·중개 + 이사
+    function calcHouse(h) {
+      if (!h || !h.on) return null;
+      var g = function (k) { return h[k] || 0; };
+      var cash = Math.max(g("housePrice") - g("houseLoan"), 0);
+      var own = cash + g("houseFees") + g("houseMove");
+      return { type: h.type, cash: cash, own: own, monthly: g("houseMonthly"), loanOver: g("houseLoan") > g("housePrice") };
+    }
+    window.ewemoBudget = { calc: calc, calcHouse: calcHouse, items: ITEMS };
+
+    function houseType() { var e = document.querySelector('input[name="houseType"]:checked'); return e ? e.value : "jeonse"; }
+    function readHouse() {
+      var h = { on: $("houseOn").checked, type: houseType() };
+      HOUSE_IDS.forEach(function (id) { h[id] = n(id); });
+      return h;
+    }
+    function houseLabels() {
+      var L = HOUSE_LABEL[houseType()];
+      [["housePrice", "price"], ["houseLoan", "loan"], ["houseMonthly", "monthly"]].forEach(function (x) {
+        $("lbl-" + x[0]).textContent = L[x[1]][0]; $("hint-" + x[0]).textContent = L[x[1]][1];
+      });
+      $("row-houseMonthly").querySelector(".unit").setAttribute("data-unit", "만원/월");
+      $("house-body").hidden = !$("houseOn").checked;
+    }
 
     function read() {
       var v = {}, incs = {};
@@ -289,6 +342,19 @@
       if (r.giftParent) rows += '<tr class="minus"><td>부모님 손님 축의금<small>' + v.parentGuests + "명 × " + won(v.parentGift) + "</small></td><td>−" + won(r.giftParent) + "</td></tr>";
       if (v.support) rows += '<tr class="minus"><td>양가 지원금</td><td>−' + won(v.support) + "</td></tr>";
       rows += '<tr class="netrow"><td>실제 부담액</td><td>' + won(r.net) + "</td></tr>";
+      houseLabels();
+      var hs = readHouse(), h = calcHouse(hs);
+      if (h) {
+        var L = HOUSE_LABEL[h.type];
+        rows += '<tr class="houserow"><td><b>신혼집 (' + HOUSE_TYPES[h.type] + ', 따로 계산)</b></td><td></td></tr>';
+        if (hs.housePrice) rows += "<tr><td>" + L.price[0] + (hs.houseLoan ? "<small>대출 " + won(hs.houseLoan) + " 제외</small>" : "") + "</td><td>" + won(h.cash) + "</td></tr>";
+        if (hs.houseFees) rows += "<tr><td>세금·중개보수</td><td>" + won(hs.houseFees) + "</td></tr>";
+        if (hs.houseMove) rows += "<tr><td>이사·입주 비용</td><td>" + won(hs.houseMove) + "</td></tr>";
+        rows += "<tr><td><b>신혼집에 필요한 우리 돈</b></td><td><b>" + won(h.own) + "</b></td></tr>";
+        if (h.monthly) rows += "<tr><td>매달 나가는 돈<small>" + L.monthly[0] + "</small></td><td>" + won(h.monthly) + "/월</td></tr>";
+        rows += '<tr class="netrow"><td>결혼 + 신혼집 필요 자금<small>실제 부담액 + 신혼집 우리 돈</small></td><td>' + won(r.net + h.own) + "</td></tr>";
+      }
+      $("sum-home").textContent = [r.cats.home ? won(r.cats.home) : "", h && h.own ? "집 " + won(h.own) : ""].filter(Boolean).join(" · ");
       $("sum-reserveCat").textContent = r.reserve ? won(r.reserve) : "";
       $("sum-income").textContent = r.income ? "−" + won(r.income) : "";
       $("breakdown").innerHTML = rows;
@@ -305,6 +371,8 @@
       if (v.mealPrice >= 100) w.push("1인 식대가 " + won(v.mealPrice) + "로 입력됐어요. 단위를 확인해 주세요.");
       if ((v.ourGift && v.ourGift < 1) || (v.parentGift && v.parentGift < 1)) w.push("평균 축의금 단위는 '만원'이에요. 7만 원이면 7을 넣어 주세요.");
       if (r.net < 0) w.push("예상 축의금·지원금이 비용보다 많게 계산됐어요. 축의금은 예상치라 실제와 다를 수 있으니 여유 있게 잡아 두세요.");
+      if (h && h.loanOver) w.push("대출 금액이 " + HOUSE_LABEL[h.type].price[0] + "보다 커요. 숫자를 확인해 주세요.");
+      if (h && hs.housePrice && hs.housePrice < 100) w.push("신혼집 금액 단위는 '만원'이에요. 3억 원이면 30000을 넣어 주세요.");
       if (r.income) w.push("축의금은 예상 금액이에요. 실제 들어오는 금액과 다를 수 있어요.");
       $("warn").innerHTML = w.map(function (t) { return "<p>· " + t + "</p>"; }).join("");
       applyFilter();
@@ -321,6 +389,7 @@
     function save(ex) {
       var s = { example: !!ex, p: $("parentToUs").checked, v: {}, i: {} };
       ITEMS.forEach(function (it) { s.v[it.id] = $(it.id).value; if (inc(it.id)) s.i[it.id] = true; });
+      s.h = { on: $("houseOn").checked, type: houseType() }; HOUSE_IDS.forEach(function (id) { s.h[id] = $(id).value; });
       try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
     }
     function load() {
@@ -336,6 +405,8 @@
         }
         ITEMS.forEach(function (it) { $(it.id).value = s.v[it.id] || ""; var e = $("inc-" + it.id); if (e) e.checked = !!s.i[it.id]; });
         $("parentToUs").checked = s.p !== false;
+        if (s.h) { $("houseOn").checked = !!s.h.on; var t = document.querySelector('input[name="houseType"][value="' + s.h.type + '"]'); if (t) t.checked = true;
+          HOUSE_IDS.forEach(function (id) { $(id).value = s.h[id] || ""; }); }
         $("example-flag").classList.toggle("on", !!s.example);
       } catch (e) {}
     }
@@ -347,6 +418,7 @@
     }
 
     form.addEventListener("input", function () { save($("example-flag").classList.contains("on")); render(); });
+    form.addEventListener("change", function (e) { if (e.target.id === "houseOn" || e.target.name === "houseType") { save($("example-flag").classList.contains("on")); render(); } });
     $("minStars").addEventListener("change", applyFilter);
     $("fill-example").addEventListener("click", function () {
       ITEMS.forEach(function (it) { $(it.id).value = it.ex || ""; var e = $("inc-" + it.id); if (e) e.checked = false; });
@@ -355,6 +427,7 @@
     $("reset").addEventListener("click", function () {
       if (!confirm("입력한 금액을 모두 지울까요?")) return;
       ITEMS.forEach(function (it) { $(it.id).value = ""; var e = $("inc-" + it.id); if (e) e.checked = false; });
+      $("houseOn").checked = false; HOUSE_IDS.forEach(function (id) { $(id).value = ""; });
       $("example-flag").classList.remove("on"); save(false); render();
     });
     $("print").addEventListener("click", function () { document.querySelectorAll("details.cat").forEach(function (d) { d.open = true; }); window.print(); });
