@@ -8,7 +8,7 @@
   <meta property="og:title" content="우리 커플 웨딩 유형 테스트 · 이웨모">
   <meta property="og:description" content="21문항, 19가지 웨딩 유형과 우리 커플 맞춤 웨딩 리포트">
   <link rel="icon" href="../../assets/profile.png">
-  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=2">
   <style>
     .tool-head { padding: 26px 0 8px; }
     .tool-head h1 { font-size: clamp(24px, 6vw, 34px); margin: 4px 0 8px; letter-spacing: -0.02em; line-height: 1.3; }
@@ -19,7 +19,7 @@
     .topic { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 6px; letter-spacing: 0; }
     .question { font-size: 22px; font-weight: 800; line-height: 1.4; margin: 10px 0 18px; letter-spacing: -0.01em; min-height: 62px; }
     .answers { display: grid; gap: 8px; }
-    .answers button { text-align: left; min-height: 54px; padding: 11px 16px; border: 1.5px solid var(--ink); border-radius: 14px;
+    .answers button { text-align: left; min-height: 54px; padding: 11px 16px; border: 1px solid var(--edge); border-radius: 14px;
       background: var(--paper); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; color: var(--ink); }
     .answers button:hover { background: var(--soft); }
     .answers button small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
@@ -34,7 +34,7 @@
     .res-card ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; color: #e6e2de; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
     .chips span { font-size: 12px; font-weight: 700; border: 1px solid #5a575a; border-radius: 99px; padding: 4px 10px; color: #e6e2de; }
-    .block { border-top: 2px solid var(--ink); margin-top: 24px; padding-top: 12px; }
+    .block { border-top: 10px solid var(--soft); margin-top: 24px; padding-top: 12px; }
     .block h3 { font-size: 18px; margin: 0 0 4px; }
     .block .lead { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
     .no { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
@@ -523,5 +523,6 @@
     show();
   })();
   </script>
+  <script src="../../assets/motion.js?v=2" defer></script>
 </body>
 </html>
