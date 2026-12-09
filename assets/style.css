@@ -78,16 +78,47 @@ body.home .site-header { background: rgba(242, 244, 246, .72); }
 .card .go { margin-top: 14px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
 .card .go::after { content: "›"; font-size: 18px; line-height: 1; transition: transform .4s var(--ease); }
 @media (hover: hover) { .card:hover .go::after { transform: translateX(4px); } }
-/* 메인 카드: 반투명 유리 */
-body.home .card { background: rgba(255, 255, 255, .5); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 8px 24px rgba(25, 31, 40, .05); }
-body.home .card.dark { background: rgba(25, 31, 40, .82); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 24px rgba(25, 31, 40, .12); }
-@media (hover: hover) { body.home .card:hover { background: rgba(255, 255, 255, .68); } body.home .card.dark:hover { background: rgba(25, 31, 40, .9); } }
-body.home .card { min-height: 140px; }
+/* 메인: 애플·토스식 유리 재질
+   뒤에 은은한 색 배경(천천히 움직임) → 카드가 흐리게 비쳐 보이게 */
+body.home { background: #f3f1ef; }
+body.home::before {
+  content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 18% 22%, rgba(255, 196, 182, .55), transparent 70%),
+    radial-gradient(34% 28% at 82% 30%, rgba(196, 210, 255, .55), transparent 70%),
+    radial-gradient(40% 32% at 70% 78%, rgba(255, 226, 196, .5), transparent 70%),
+    radial-gradient(36% 30% at 22% 80%, rgba(214, 200, 255, .45), transparent 70%);
+  filter: blur(20px); animation: ew-drift 26s ease-in-out infinite alternate;
+}
+@keyframes ew-drift { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(3%, -2%, 0) rotate(4deg); } 100% { transform: translate3d(-3%, 2%, 0) rotate(-3deg); } }
+body.home .site-header { background: rgba(255, 255, 255, .35); }
+body.home .card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, .34) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%); backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 255, 255, .25), 0 10px 30px rgba(60, 40, 40, .08), 0 1px 3px rgba(60, 40, 40, .06);
+  overflow: hidden;
+}
+/* 위쪽 빛 반사 */
+body.home .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 38%); }
+body.home .card > * { position: relative; }
+body.home .card p { color: #4e5968; }
+body.home .card.dark {
+  background: linear-gradient(160deg, rgba(25, 31, 40, .78) 0%, rgba(25, 31, 40, .62) 100%);
+  border-color: rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 12px 32px rgba(25, 31, 40, .18);
+}
+body.home .card.dark::before { background: linear-gradient(180deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, 0) 40%); }
+body.home .card.dark p { color: #c9d0d8; }
+@media (hover: hover) { body.home .card:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 18px 44px rgba(60, 40, 40, .12); } }
+body.home .badge { background: rgba(255, 255, 255, .6); }
+body.home .badge.live { background: rgba(27, 127, 83, .12); color: #1b7f53; }
+body.home .card.dark .badge.live { background: rgba(255, 255, 255, .16); color: #fff; }
 body.home .card h2 { font-size: 19px; margin-top: 14px; }
-body.home { background: linear-gradient(180deg, #eef0f3 0%, #f4f5f7 40%, #eceef1 100%) fixed; }
 .card.soon { box-shadow: none; color: var(--sub); }
-body.home .card.soon { background: rgba(255, 255, 255, .28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+body.home .card.soon { background: rgba(255, 255, 255, .22); border-color: rgba(255, 255, 255, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6); }
+body.home .card.soon p { color: var(--sub); }
 .card.soon p { color: var(--sub); }
 .badge {
   display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
@@ -149,6 +180,7 @@ button, label, summary { -webkit-tap-highlight-color: transparent; }
 .answers.swap { animation-delay: .06s; }
 
 @media (prefers-reduced-motion: reduce) {
+  body.home::before { animation: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal, .hero .line > span, .hero .fade { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
