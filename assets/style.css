@@ -123,18 +123,19 @@ body.home .card.soon p { color: var(--sub); }
   display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
   background: var(--soft); color: var(--muted); width: fit-content; border: 0;
 }
-/* 사용 가능: 회색 메탈 배지 + 가끔 지나가는 반짝임 */
+/* 사용 가능: 투명 유리 배지 + 연한 초록 불빛 */
 .badge.live, body.home .badge.live {
-  position: relative; overflow: hidden; color: #2b3138; text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
-  background: linear-gradient(180deg, #f4f5f7 0%, #d5d9de 48%, #c3c8ce 52%, #e6e9ec 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(0, 0, 0, .08), 0 1px 2px rgba(25, 31, 40, .12);
+  display: inline-flex; align-items: center; gap: 6px; color: #2b3138;
+  background: rgba(255, 255, 255, .38); border: 1px solid rgba(255, 255, 255, .8);
+  -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 1px 2px rgba(25, 31, 40, .06);
 }
-.badge.live::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none;
-  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .9) 50%, transparent 100%);
-  transform: skewX(-20deg); animation: ew-shine 4.5s var(--ease) infinite;
+.badge.live::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none;
+  background: #7fdca4; box-shadow: 0 0 0 2px rgba(127, 220, 164, .22), 0 0 8px rgba(127, 220, 164, .9);
+  animation: ew-glow 2.6s ease-in-out infinite;
 }
-@keyframes ew-shine { 0%, 62% { left: -60%; } 100% { left: 130%; } }
+@keyframes ew-glow { 0%, 100% { opacity: .55; box-shadow: 0 0 0 2px rgba(127, 220, 164, .15), 0 0 4px rgba(127, 220, 164, .5); } 50% { opacity: 1; box-shadow: 0 0 0 3px rgba(127, 220, 164, .25), 0 0 10px rgba(127, 220, 164, .95); } }
 .card.dark .badge.live { background: rgba(255, 255, 255, .14); color: #fff; }
 
 .section-title { font-size: 20px; letter-spacing: -0.02em; font-weight: 800; margin: 8px 0 6px; padding: 0; border: 0; }
