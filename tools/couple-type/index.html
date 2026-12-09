@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>우리 커플 웨딩 유형 테스트 · 이웨모 ewemo</title>
+  <meta name="description" content="8문항으로 알아보는 우리 커플의 웨딩 유형 16가지. 결과 카드를 저장해 스토리에 공유해 보세요.">
+  <meta property="og:title" content="우리 커플 웨딩 유형 테스트 · 이웨모">
+  <meta property="og:description" content="8문항, 16가지 웨딩 유형. 재미로 해 보는 커플 테스트">
+  <link rel="icon" href="../../assets/profile.png">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    .tool-head { padding: 26px 0 8px; }
+    .tool-head h1 { font-size: clamp(24px, 6vw, 34px); margin: 4px 0 8px; letter-spacing: -0.02em; line-height: 1.3; }
+    .tool-head p { margin: 0; color: var(--muted); }
+    .progress { height: 6px; background: var(--soft); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; margin: 18px 0 6px; }
+    .progress i { display: block; height: 100%; background: var(--ink); width: 0; transition: width .2s; }
+    .step { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+    .question { font-size: 22px; font-weight: 800; line-height: 1.4; margin: 10px 0 18px; letter-spacing: -0.01em; min-height: 62px; }
+    .answers { display: grid; gap: 10px; }
+    .answers button { text-align: left; min-height: 64px; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 14px;
+      background: var(--paper); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; color: var(--ink); }
+    .answers button:hover { background: var(--soft); }
+    .nav { margin-top: 14px; }
+    .nav button { background: none; border: 0; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; padding: 8px 0; }
+    .res { display: none; }
+    .res.on { display: block; }
+    .res-card { background: var(--ink); color: var(--paper); border-radius: var(--radius); padding: 24px 20px; margin: 16px 0; }
+    .res-card .code { font-size: 13px; font-weight: 700; letter-spacing: .3em; color: #bdb9b5; }
+    .res-card h2 { font-size: 28px; line-height: 1.3; margin: 8px 0 14px; letter-spacing: -0.02em; }
+    .res-card ul { margin: 0; padding-left: 18px; font-size: 15px; line-height: 1.6; color: #e6e2de; }
+    .axes { display: grid; gap: 8px; margin: 14px 0; font-size: 13px; }
+    .axis { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; }
+    .axis span:last-child { text-align: right; }
+    .axis .bar { height: 8px; background: #3a383a; border-radius: 99px; position: relative; }
+    .axis .bar i { position: absolute; top: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); transform: translateX(-50%); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .tip { font-size: 13px; color: var(--muted); border-left: 3px solid var(--ink); padding: 6px 12px; margin: 18px 0; }
+    .back { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../../" aria-label="이웨모 홈"><img src="../../assets/logo.svg" alt="ewemo"></a>
+      <span class="header-meta">Couple Test</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="tool-head">
+      <p class="kicker">TOOL 07</p>
+      <h1>우리 커플 웨딩 유형 테스트</h1>
+      <p>8문항, 1분이면 끝나요. 두 사람이 함께 상의하며 골라 보세요. 재미로 보는 이웨모 자체 테스트예요.</p>
+    </section>
+
+    <section id="quiz">
+      <div class="progress"><i id="bar"></i></div>
+      <div class="step" id="step"></div>
+      <div class="question" id="question"></div>
+      <div class="answers" id="answers"></div>
+      <div class="nav"><button type="button" id="prev">← 이전 문항</button></div>
+    </section>
+
+    <section class="res" id="result">
+      <div class="res-card">
+        <div class="code" id="r-code"></div>
+        <h2 id="r-name"></h2>
+        <div class="axes" id="r-axes"></div>
+        <ul id="r-desc"></ul>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="save-img" type="button">스토리용 이미지 저장</button>
+        <button class="btn" id="share" type="button">테스트 링크 보내기</button>
+        <button class="btn" id="again" type="button">다시 하기</button>
+      </div>
+      <p class="tip" id="r-tool"></p>
+      <p class="tip">이 결과는 이웨모가 만든 재미용 분류예요. 성격 검사나 궁합이 아니고, 어떤 유형이 더 좋다는 뜻도 없어요.</p>
+    </section>
+
+    <a class="back" href="../../">← 이웨모 도구 전체 보기</a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>결과를 스토리에 올릴 때 <a href="https://www.instagram.com/ewemomag/" rel="noopener" target="_blank">@ewemomag</a> 를 태그해 주세요 <span class="heart">♥</span></p></div>
+  </footer>
+
+  <script>
+  (function () {
+    // 축: S/B(규모) C/T(스타일) P/F(준비) O/G(중심). 각 축 2문항.
+    var Q = [
+      ["결혼식 하객, 어느 쪽이 더 끌려요?", ["가까운 사람들만 소수로", "S"], ["축하해 줄 사람은 모두 초대", "B"]],
+      ["예식 공간을 고른다면?", ["작은 레스토랑·하우스 웨딩", "S"], ["넓은 홀·호텔 연회장", "B"]],
+      ["드레스와 예복 스타일은?", ["오래 봐도 질리지 않는 정통 스타일", "C"], ["요즘 감각이 담긴 새로운 스타일", "T"]],
+      ["식순을 정한다면?", ["익숙한 순서대로 차분하게", "C"], ["우리만의 이벤트를 넣어 색다르게", "T"]],
+      ["준비 방식은?", ["엑셀·체크리스트로 꼼꼼히", "P"], ["큰 틀만 정하고 그때그때", "F"]],
+      ["업체를 고를 때는?", ["후기·견적을 충분히 비교하고 결정", "P"], ["마음에 쏙 들면 바로 결정", "F"]],
+      ["결혼식에서 가장 중요한 건?", ["우리 둘이 행복한 하루", "O"], ["와 주신 분들이 즐거운 하루", "G"]],
+      ["축가·사회·영상을 정할 때?", ["우리 취향이 먼저", "O"], ["가족·친구와 함께 만드는 쪽", "G"]]
+    ];
+    var PREFIX = { SC: "아늑한 클래식", ST: "감각적인 스몰", BC: "정통 그랜드", BT: "화려한 파티" };
+    var SUFFIX = { PO: "플래너 커플", PG: "호스트 커플", FO: "로맨티스트 커플", FG: "페스티벌 커플" };
+    var DESC = {
+      S: "소중한 사람들과 가깝게 마주하는 예식이 잘 어울려요.",
+      B: "많은 사람의 축하 속에서 활짝 펼쳐지는 예식이 잘 어울려요.",
+      C: "시간이 지나도 사진이 촌스럽지 않은 정통 스타일을 좋아해요.",
+      T: "요즘 감각과 둘만의 아이디어를 담는 걸 즐겨요.",
+      P: "일정과 예산을 미리 정리할수록 마음이 편해지는 타입이에요.",
+      F: "직감이 좋은 타입. 큰 계약 날짜만은 미리 챙겨 두세요.",
+      O: "두 사람의 취향과 이야기가 예식의 중심이에요.",
+      G: "하객과 가족이 함께 즐기는 분위기를 만드는 데 진심이에요."
+    };
+    var PAIRS = [["S","B","스몰","빅"],["C","T","클래식","트렌디"],["P","F","계획","즉흥"],["O","G","우리","함께"]];
+    var ans = [], i = 0;
+    var $ = function (id) { return document.getElementById(id); };
+
+    function show() {
+      $("bar").style.width = (i / Q.length * 100) + "%";
+      $("step").textContent = "Q" + (i + 1) + " / " + Q.length;
+      $("question").textContent = Q[i][0];
+      $("answers").innerHTML = "";
+      [1, 2].forEach(function (k) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = Q[i][k][0];
+        b.addEventListener("click", function () { ans[i] = Q[i][k][1]; i++; i < Q.length ? show() : finish(); });
+        $("answers").appendChild(b);
+      });
+      $("prev").style.visibility = i ? "visible" : "hidden";
+    }
+
+    function compute(a) {
+      var code = "", score = [];
+      PAIRS.forEach(function (p, n) {
+        var x = [a[n * 2], a[n * 2 + 1]].filter(function (v) { return v === p[0]; }).length;
+        // 1:1 동점이면 두 번째 문항 답을 따름
+        var pick = x === 2 ? p[0] : x === 0 ? p[1] : a[n * 2 + 1];
+        code += pick; score.push(x);
+      });
+      return { code: code, score: score, name: PREFIX[code.slice(0, 2)] + " " + SUFFIX[code.slice(2)] };
+    }
+    window.ewemoCouple = { compute: compute };
+
+    var last;
+    function finish() {
+      last = compute(ans);
+      $("quiz").hidden = true; $("result").classList.add("on");
+      $("r-code").textContent = last.code.split("").join(" · ");
+      $("r-name").textContent = last.name;
+      $("r-axes").innerHTML = PAIRS.map(function (p, n) {
+        var pos = 100 - last.score[n] * 50; // 2개 모두 왼쪽이면 0%
+        pos = Math.min(92, Math.max(8, pos));
+        return '<div class="axis"><span>' + p[2] + '</span><div class="bar"><i style="left:' + pos + '%"></i></div><span>' + p[3] + "</span></div>";
+      }).join("");
+      $("r-desc").innerHTML = last.code.split("").map(function (c) { return "<li>" + DESC[c] + "</li>"; }).join("");
+      var t = last.code[0] === "B" ? ["결혼식 비용 예측기로 하객 수·보증 인원을 먼저 맞춰 보세요.", "../budget/"]
+            : ["결혼 준비 체크리스트로 시기별 할 일을 먼저 정리해 보세요.", "../checklist/"];
+      $("r-tool").innerHTML = '다음 단계: <a href="' + t[1] + '">' + t[0] + "</a>";
+      window.scrollTo(0, 0);
+    }
+
+    $("prev").addEventListener("click", function () { if (i > 0) { i--; show(); } });
+    $("again").addEventListener("click", function () { ans = []; i = 0; $("result").classList.remove("on"); $("quiz").hidden = false; show(); });
+    $("share").addEventListener("click", function () {
+      var url = location.origin + location.pathname + "?utm_source=share&utm_medium=link&utm_campaign=couple_type_share";
+      if (navigator.share) { navigator.share({ title: "우리 커플 웨딩 유형 테스트 · 이웨모", url: url }).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { alert("링크를 복사했어요"); });
+    });
+
+    // 스토리용 1080×1920 이미지 (기기 안에서만 생성, 서버 전송 없음)
+    $("save-img").addEventListener("click", function () {
+      var c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+      var g = c.getContext("2d"), F = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+      g.fillStyle = "#151416"; g.fillRect(0, 0, 1080, 1920);
+      g.fillStyle = "#ffffff"; g.font = "800 64px " + F; g.fillText("ewemo", 96, 200);
+      g.fillStyle = "#ff3326"; g.beginPath(); g.arc(330, 178, 14, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#bdb9b5"; g.font = "700 40px " + F; g.fillText("우리 커플 웨딩 유형", 96, 620);
+      g.font = "700 44px " + F; g.fillText(last.code.split("").join("  "), 96, 700);
+      g.fillStyle = "#ffffff"; g.font = "800 104px " + F;
+      var words = last.name.split(" "), line = "", y = 860;
+      words.forEach(function (w) { var t = line ? line + " " + w : w;
+        if (g.measureText(t).width > 880) { g.fillText(line, 96, y); y += 130; line = w; } else line = t; });
+      g.fillText(line, 96, y);
+      g.font = "500 40px " + F; g.fillStyle = "#e6e2de"; y += 120;
+      last.code.split("").forEach(function (ch) {
+        var txt = DESC[ch], l = "";
+        txt.split(" ").forEach(function (w) { var t = l ? l + " " + w : w;
+          if (g.measureText(t).width > 880) { g.fillText(l, 96, y); y += 58; l = w; } else l = t; });
+        g.fillText(l, 96, y); y += 82;
+      });
+      g.fillStyle = "#bdb9b5"; g.font = "700 36px " + F;
+      g.fillText("@ewemomag 에서 테스트해 보세요", 96, 1780);
+      g.font = "500 28px " + F; g.fillText("재미로 보는 이웨모 자체 테스트", 96, 1830);
+      var a = document.createElement("a"); a.download = "ewemo-couple-type-" + last.code + ".png";
+      a.href = c.toDataURL("image/png"); a.click();
+    });
+
+    show();
+  })();
+  </script>
+</body>
+</html>
