@@ -3,27 +3,239 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>결혼식 비용 예측기 (준비 중) · 이웨모 ewemo</title>
+  <title>결혼식 비용 예측기 · 이웨모 ewemo</title>
+  <meta name="description" content="하객 수, 보증 인원, 식대, 대관료, 스드메까지 내가 받은 견적으로 결혼식 총비용을 계산해 보세요. 가입 없이 무료.">
+  <meta property="og:title" content="결혼식 비용 예측기 · 이웨모">
+  <meta property="og:description" content="내 견적으로 계산하는 결혼식 총비용. 보증 인원·이중 계산까지 확인해 드려요.">
   <link rel="icon" href="../../assets/profile.png">
   <link rel="stylesheet" href="../../assets/style.css">
+  <style>
+    .tool-head { padding: 26px 0 8px; }
+    .tool-head h1 { font-size: clamp(24px, 6vw, 34px); margin: 4px 0 8px; letter-spacing: -0.02em; line-height: 1.3; }
+    .tool-head p { margin: 0; color: var(--muted); }
+    .layout { display: grid; gap: 18px; }
+    @media (min-width: 900px) { .layout { grid-template-columns: 1.2fr 1fr; align-items: start; } .result { position: sticky; top: 16px; } }
+    fieldset { border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 14px 16px 6px; margin: 0 0 14px; }
+    legend { font-weight: 800; padding: 0 6px; font-size: 15px; }
+    .row { display: grid; grid-template-columns: 1fr 140px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .row:last-child { border-bottom: 0; }
+    .row label { font-size: 15px; font-weight: 600; }
+    .row small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .row input[type=number] { width: 100%; text-align: right; }
+    .unit { position: relative; }
+    .unit::after { content: attr(data-unit); position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
+    .unit input { padding-right: 34px; }
+    .check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; cursor: pointer; }
+    .check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ink); flex: none; }
+    .result { border: 2px solid var(--ink); border-radius: var(--radius); padding: 18px 16px; background: var(--ink); color: var(--paper); }
+    .total { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 2px; }
+    .result .kicker { color: #bdb9b5; margin: 0; }
+    .result table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+    .result td { padding: 7px 0; border-top: 1px solid #3a383a; vertical-align: top; }
+    .result td:last-child { text-align: right; white-space: nowrap; padding-left: 10px; }
+    .result td small { display: block; color: #bdb9b5; font-size: 12px; }
+    .result tr.ex td { color: #8a8682; text-decoration: line-through; }
+    .warn { margin-top: 14px; font-size: 13px; background: var(--paper); color: var(--ink); border-radius: 10px; padding: 10px 12px; }
+    .warn:empty { display: none; }
+    .warn p { margin: 4px 0; }
+    .example-flag { display: none; margin-top: 10px; font-size: 12px; font-weight: 700; border: 1px solid #bdb9b5; border-radius: 99px; padding: 2px 10px; width: fit-content; }
+    .example-flag.on { display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+    .formula { font-size: 13px; color: var(--muted); border-left: 3px solid var(--ink); padding: 6px 12px; margin: 18px 0; }
+    .formula b { color: var(--ink); }
+    .back { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  </style>
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
       <a class="logo" href="../../" aria-label="이웨모 홈"><img src="../../assets/logo.svg" alt="ewemo"></a>
-      <span class="header-meta">Coming soon</span>
+      <span class="header-meta">Budget</span>
     </div>
   </header>
+
   <main class="wrap">
-    <div class="soon-box">
+    <section class="tool-head">
       <p class="kicker">TOOL 02</p>
-      <span class="badge">준비 중</span>
       <h1>결혼식 비용 예측기</h1>
-      <p>하객 수·보증 인원·식대·대관료·스드메·촬영·예복·청첩장·기타 비용·예비비를 내 조건으로 계산하는 도구를 만들고 있어요. 계산식과 예시 금액의 출처·기준일을 함께 보여 드릴 예정이에요.</p>
-      <p>완성되면 인스타그램 <a href="https://www.instagram.com/ewemomag/" rel="noopener" target="_blank">@ewemomag</a> 에서 먼저 알려 드릴게요 <span class="heart">♥</span></p>
+      <p>받은 견적을 넣으면 총비용과 포함 항목을 바로 보여 드려요. 시세를 대신 넣어 드리지 않아요. 입력값은 이 기기에만 저장돼요.</p>
+    </section>
+
+    <div class="actions no-print">
+      <button class="btn" id="fill-example" type="button">가상 예시 값으로 채워 보기</button>
+      <button class="btn" id="reset" type="button">모두 지우기</button>
     </div>
-    <a class="btn primary" href="../checklist/">지금 쓸 수 있는 체크리스트 열기</a>
-    <p><a href="../../">← 이웨모 도구 전체 보기</a></p>
+
+    <div class="layout">
+      <form id="form" autocomplete="off" onsubmit="return false">
+        <fieldset>
+          <legend>예식장</legend>
+          <div class="row"><label for="guests">예상 하객 수<small>오실 것으로 예상하는 전체 인원</small></label><div class="unit" data-unit="명"><input type="number" id="guests" min="0" inputmode="numeric"></div></div>
+          <div class="row"><label for="meals">식사할 인원<small>비우면 하객 수와 같다고 계산해요</small></label><div class="unit" data-unit="명"><input type="number" id="meals" min="0" inputmode="numeric"></div></div>
+          <div class="row"><label for="guarantee">보증 인원<small>계약서의 최소 식사 인원</small></label><div class="unit" data-unit="명"><input type="number" id="guarantee" min="0" inputmode="numeric"></div></div>
+          <div class="row"><label for="mealPrice">1인 식대<small>음료·주류 포함 여부는 계약서 확인</small></label><div class="unit" data-unit="만원"><input type="number" id="mealPrice" min="0" step="0.1" inputmode="decimal"></div></div>
+          <div class="row"><label for="rental">대관료<small>홀 사용료, 연출·꽃장식 포함이면 같이</small></label><div class="unit" data-unit="만원"><input type="number" id="rental" min="0" inputmode="decimal"></div></div>
+          <label class="check"><input type="checkbox" id="rentalInMeal"><span>견적서에 <b>대관료가 식대에 포함</b>돼 있어요 (대관료를 따로 더하지 않아요)</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>스드메·촬영</legend>
+          <div class="row"><label for="sdm">스드메<small>스튜디오·드레스·메이크업 합계</small></label><div class="unit" data-unit="만원"><input type="number" id="sdm" min="0" inputmode="decimal"></div></div>
+          <div class="row"><label for="photo">본식 사진·영상<small>당일 촬영 업체</small></label><div class="unit" data-unit="만원"><input type="number" id="photo" min="0" inputmode="decimal"></div></div>
+          <label class="check"><input type="checkbox" id="photoInSdm"><span><b>본식 촬영이 스드메 패키지에 포함</b>돼 있어요 (본식 촬영을 따로 더하지 않아요)</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>그 밖의 비용</legend>
+          <div class="row"><label for="attire">예복·한복<small>신랑 예복, 혼주 한복 등</small></label><div class="unit" data-unit="만원"><input type="number" id="attire" min="0" inputmode="decimal"></div></div>
+          <div class="row"><label for="invite">청첩장<small>종이 인쇄 + 모바일</small></label><div class="unit" data-unit="만원"><input type="number" id="invite" min="0" inputmode="decimal"></div></div>
+          <div class="row"><label for="etc">기타<small>답례품, 부케, 사회·축가 사례 등</small></label><div class="unit" data-unit="만원"><input type="number" id="etc" min="0" inputmode="decimal"></div></div>
+          <div class="row"><label for="reserve">예비비<small>위 합계에 더할 비율 (추가금 대비)</small></label><div class="unit" data-unit="%"><input type="number" id="reserve" min="0" max="100" inputmode="decimal"></div></div>
+        </fieldset>
+      </form>
+
+      <section class="result" aria-live="polite">
+        <p class="kicker">예상 총비용</p>
+        <div class="total" id="total">0만원</div>
+        <span class="example-flag" id="example-flag">가상 예시 값이 들어 있어요 · 실제 시세 아님 · 내 견적으로 바꾸려면 모두 지우기</span>
+        <table id="breakdown"></table>
+        <div class="warn" id="warn"></div>
+      </section>
+    </div>
+
+    <p class="formula">
+      <b>계산식</b><br>
+      청구 식사 인원 = 식사할 인원과 보증 인원 중 큰 값<br>
+      식대 합계 = 청구 식사 인원 × 1인 식대<br>
+      대관료 = 식대에 포함이면 0, 아니면 입력값<br>
+      본식 촬영 = 스드메에 포함이면 0, 아니면 입력값<br>
+      소계 = 식대 합계 + 대관료 + 스드메 + 본식 촬영 + 예복 + 청첩장 + 기타<br>
+      예비비 = 소계 × 예비비 비율 · <b>총비용 = 소계 + 예비비</b><br>
+      결과는 입력하신 금액만으로 계산한 값이에요. 부가세·봉사료 포함 여부와 추가금은 각 업체 계약서를 확인해 주세요.
+      이웨모는 업체 시세를 넣지 않았고, "가상 예시" 버튼의 금액은 계산 연습용으로 만든 숫자예요. 기준일 2026-12-09.
+    </p>
+
+    <div class="actions no-print">
+      <button class="btn primary" id="share" type="button">계산기 링크 짝꿍에게 보내기</button>
+      <button class="btn" id="print" type="button">인쇄·PDF로 저장</button>
+    </div>
+    <a class="back" href="../../">← 이웨모 도구 전체 보기</a>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>인스타그램 <a href="https://www.instagram.com/ewemomag/" rel="noopener" target="_blank">@ewemomag</a> 에서 견적서 읽는 법도 받아 보세요 <span class="heart">♥</span></p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    var KEY = "ewemo.budget.v1";
+    var NUM = ["guests","meals","guarantee","mealPrice","rental","sdm","photo","attire","invite","etc","reserve"];
+    var BOOL = ["rentalInMeal","photoInSdm"];
+    // 계산 연습용 가상 숫자 (실제 시세·조사 가격 아님)
+    var EXAMPLE = { guests: 200, meals: 180, guarantee: 200, mealPrice: 6, rental: 300, sdm: 350, photo: 150,
+                    attire: 100, invite: 30, etc: 80, reserve: 10, rentalInMeal: false, photoInSdm: false };
+    var $ = function (id) { return document.getElementById(id); };
+
+    function num(id) { var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
+    function won(manwon) {
+      var r = Math.round(manwon * 10) / 10;
+      if (r >= 10000) { var eok = Math.floor(r / 10000), rest = Math.round((r - eok * 10000) * 10) / 10;
+        return eok + "억" + (rest ? " " + rest.toLocaleString("ko-KR") + "만" : "") + "원"; }
+      return r.toLocaleString("ko-KR") + "만원";
+    }
+
+    // 계산 (순수 함수, 검수용으로 window.ewemoBudget 에 노출)
+    function calc(v) {
+      var meals = v.meals > 0 ? v.meals : v.guests;
+      var billed = Math.max(meals, v.guarantee);
+      var mealTotal = billed * v.mealPrice;
+      var rental = v.rentalInMeal ? 0 : v.rental;
+      var photo = v.photoInSdm ? 0 : v.photo;
+      var subtotal = mealTotal + rental + v.sdm + photo + v.attire + v.invite + v.etc;
+      var reserve = subtotal * v.reserve / 100;
+      return { meals: meals, billed: billed, mealTotal: mealTotal, rental: rental, photo: photo,
+               subtotal: subtotal, reserve: reserve, total: subtotal + reserve };
+    }
+    window.ewemoBudget = { calc: calc };
+
+    function read() {
+      var v = {}; NUM.forEach(function (k) { v[k] = num(k); }); BOOL.forEach(function (k) { v[k] = $(k).checked; }); return v;
+    }
+
+    function render() {
+      var v = read(), r = calc(v);
+      $("total").textContent = won(r.total);
+      var rows = [
+        ["식대", r.billed + "명 × " + won(v.mealPrice), r.mealTotal, false],
+        ["대관료", v.rentalInMeal ? "식대에 포함 — 따로 더하지 않음" : "", v.rentalInMeal ? v.rental : r.rental, v.rentalInMeal],
+        ["스드메", "", v.sdm, false],
+        ["본식 사진·영상", v.photoInSdm ? "스드메에 포함 — 따로 더하지 않음" : "", v.photoInSdm ? v.photo : r.photo, v.photoInSdm],
+        ["예복·한복", "", v.attire, false],
+        ["청첩장", "", v.invite, false],
+        ["기타", "", v.etc, false],
+        ["예비비", v.reserve + "%", r.reserve, false]
+      ];
+      $("breakdown").innerHTML = rows.map(function (x) {
+        if (x[2] === 0 && !x[3]) return "";
+        return '<tr class="' + (x[3] ? "ex" : "") + '"><td>' + x[0] + (x[1] ? "<small>" + x[1] + "</small>" : "") +
+               "</td><td>" + won(x[2]) + "</td></tr>";
+      }).join("") || '<tr><td>견적을 입력하면 항목이 여기에 나와요.</td><td></td></tr>';
+
+      var w = [];
+      var meals = v.meals > 0 ? v.meals : v.guests;
+      if (v.guarantee > 0 && meals > 0 && meals < v.guarantee)
+        w.push("식사 인원(" + meals + "명)이 보증 인원(" + v.guarantee + "명)보다 적어요. 보증 인원 " + v.guarantee + "명 기준으로 계산했어요. 차액 " + won((v.guarantee - meals) * v.mealPrice) + "은 식사를 안 해도 낼 수 있는 금액이에요.");
+      if (v.meals > 0 && v.guests > 0 && v.meals > v.guests)
+        w.push("식사할 인원이 하객 수보다 많아요. 숫자를 다시 확인해 주세요.");
+      if (v.rentalInMeal && v.rental > 0)
+        w.push("대관료가 식대에 포함이라고 체크해서 대관료 " + won(v.rental) + "은 총액에서 뺐어요. 이중 계산 방지.");
+      if (v.photoInSdm && v.photo > 0)
+        w.push("본식 촬영이 스드메에 포함이라고 체크해서 " + won(v.photo) + "은 총액에서 뺐어요. 이중 계산 방지.");
+      if (v.mealPrice > 0 && v.mealPrice < 1)
+        w.push("1인 식대 단위가 '만원'이에요. 5만 5천 원이면 5.5를 넣어 주세요.");
+      if (v.mealPrice >= 100)
+        w.push("1인 식대가 " + won(v.mealPrice) + "로 입력됐어요. 단위가 '만원'인지 확인해 주세요.");
+      $("warn").innerHTML = w.map(function (t) { return "<p>· " + t + "</p>"; }).join("");
+    }
+
+    function save(isExample) {
+      var s = { example: !!isExample }; NUM.forEach(function (k) { s[k] = $(k).value; }); BOOL.forEach(function (k) { s[k] = $(k).checked; });
+      try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    }
+    function load() {
+      try { var s = JSON.parse(localStorage.getItem(KEY)); if (!s) return;
+        NUM.forEach(function (k) { $(k).value = s[k] || ""; }); BOOL.forEach(function (k) { $(k).checked = !!s[k]; });
+        $("example-flag").classList.toggle("on", !!s.example);
+      } catch (e) {}
+    }
+    function remember() {
+      try { var q = new URLSearchParams(location.search);
+        if (q.get("utm_campaign") && !localStorage.getItem("ewemo.firstSource"))
+          localStorage.setItem("ewemo.firstSource", JSON.stringify({ source: q.get("utm_source"), medium: q.get("utm_medium"), campaign: q.get("utm_campaign"), at: new Date().toISOString() }));
+      } catch (e) {}
+    }
+
+    $("form").addEventListener("input", function () { save($("example-flag").classList.contains("on")); render(); });
+    $("fill-example").addEventListener("click", function () {
+      NUM.forEach(function (k) { $(k).value = EXAMPLE[k]; }); BOOL.forEach(function (k) { $(k).checked = EXAMPLE[k]; });
+      $("example-flag").classList.add("on"); save(true); render();
+    });
+    $("reset").addEventListener("click", function () {
+      if (!confirm("입력한 금액을 모두 지울까요?")) return;
+      NUM.forEach(function (k) { $(k).value = ""; }); BOOL.forEach(function (k) { $(k).checked = false; });
+      $("example-flag").classList.remove("on"); save(false); render();
+    });
+    $("print").addEventListener("click", function () { window.print(); });
+    $("share").addEventListener("click", function () {
+      var url = location.origin + location.pathname + "?utm_source=share&utm_medium=link&utm_campaign=budget_share";
+      if (navigator.share) { navigator.share({ title: "결혼식 비용 예측기 · 이웨모", url: url }).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { alert("링크를 복사했어요"); });
+    });
+
+    remember(); load(); render();
+  })();
+  </script>
 </body>
 </html>
