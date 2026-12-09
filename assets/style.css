@@ -113,7 +113,6 @@ body.home .card.dark::before { background: linear-gradient(180deg, rgba(255, 255
 body.home .card.dark p { color: #c9d0d8; }
 @media (hover: hover) { body.home .card:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 18px 44px rgba(60, 40, 40, .12); } }
 body.home .badge { background: rgba(255, 255, 255, .6); }
-body.home .badge.live { background: rgba(27, 127, 83, .12); color: #1b7f53; }
 body.home .card.dark .badge.live { background: rgba(255, 255, 255, .16); color: #fff; }
 body.home .card h2 { font-size: 19px; margin-top: 14px; }
 .card.soon { box-shadow: none; color: var(--sub); }
@@ -124,7 +123,18 @@ body.home .card.soon p { color: var(--sub); }
   display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
   background: var(--soft); color: var(--muted); width: fit-content; border: 0;
 }
-.badge.live { background: #e8f3ee; color: #1b7f53; }
+/* 사용 가능: 회색 메탈 배지 + 가끔 지나가는 반짝임 */
+.badge.live, body.home .badge.live {
+  position: relative; overflow: hidden; color: #2b3138; text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+  background: linear-gradient(180deg, #f4f5f7 0%, #d5d9de 48%, #c3c8ce 52%, #e6e9ec 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 0 rgba(0, 0, 0, .08), 0 1px 2px rgba(25, 31, 40, .12);
+}
+.badge.live::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .9) 50%, transparent 100%);
+  transform: skewX(-20deg); animation: ew-shine 4.5s var(--ease) infinite;
+}
+@keyframes ew-shine { 0%, 62% { left: -60%; } 100% { left: 130%; } }
 .card.dark .badge.live { background: rgba(255, 255, 255, .14); color: #fff; }
 
 .section-title { font-size: 20px; letter-spacing: -0.02em; font-weight: 800; margin: 8px 0 6px; padding: 0; border: 0; }
