@@ -4,7 +4,7 @@
    - keys: 이 단어가 질문에 들어 있으면 이 답을 고릅니다 (많이 겹칠수록 우선)
    - links: [버튼 글자, 사이트 안 경로] — 경로는 홈 기준 */
 window.EWEMO_MIN = {
-  CONTACT_EMAIL: "", /* 예: "hello@ewemo.com" — 비어 있으면 메일 버튼 대신 인스타 DM 안내 */
+  CONTACT_EMAIL: "ewemomag@gmail.com", /* 예: "hello@ewemo.com" — 비어 있으면 메일 버튼 대신 인스타 DM 안내 */
   INSTAGRAM: "https://www.instagram.com/ewemomag/",
   GREETING: "안녕하세요, 이웨모 상담 담당 민이에요. 이웨모 도구 사용법과 자주 묻는 질문을 안내해 드려요. 아래에서 고르거나 편하게 물어보세요.",
   QUICK: ["이웨모는 어떤 곳이에요?", "비용 예측기 사용법", "청첩장 만들기", "청첩장 코드 받기", "입력한 내용이 사라졌어요", "DM 자료를 못 받았어요"],
