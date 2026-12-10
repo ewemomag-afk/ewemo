@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>신혼부부 정부 대출 자격 확인 · 이웨모 ewemo</title>
+  <meta name="description" content="버팀목 신혼부부 전세대출, 디딤돌 신혼부부 구입대출, 신생아 특례 대출. 소득·자산·집값만 넣으면 받을 수 있는지와 예상 금리·한도를 주택도시기금 공식 기준으로 보여 드려요.">
+  <meta property="og:title" content="신혼부부 정부 대출, 우리도 받을 수 있을까? · 이웨모">
+  <meta property="og:description" content="버팀목·디딤돌·신생아 특례 대출 자격과 예상 금리·한도를 공식 기준으로 확인">
+  <link rel="icon" href="../../assets/profile.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=7">
+  <style>
+    .tool-head { padding: 26px 0 8px; }
+    .tool-head h1 { font-size: clamp(24px, 6vw, 34px); margin: 4px 0 8px; letter-spacing: -0.02em; line-height: 1.3; }
+    .tool-head p { margin: 0; color: var(--muted); }
+    .q { border-top: 10px solid var(--soft); padding: 14px 0 6px; }
+    .q h2 { font-size: 17px; margin: 0 0 10px; }
+    .q h2 small { font-weight: 400; color: var(--muted); }
+    .opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 720px) { .opts { grid-template-columns: repeat(4, 1fr); } }
+    .opts label { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; padding: 8px;
+      border: 1px solid var(--edge); border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; word-break: keep-all; }
+    .opts input { position: absolute; opacity: 0; pointer-events: none; }
+    .opts label:has(input:checked) { background: var(--ink); color: var(--paper); }
+    .opts input:focus-visible + span { outline: 3px solid var(--heart); outline-offset: 4px; }
+    .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .inline label { min-width: 120px; font-size: 14px; font-weight: 600; }
+    .inline input { width: 130px; text-align: right; }
+    .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    .checks { display: grid; gap: 8px; }
+    .checks label { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 12px; cursor: pointer; }
+    .checks input { width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; flex: none; accent-color: #191f28; }
+    .summary { margin: 20px 0 12px; border-radius: var(--radius); background: var(--ink); color: var(--paper); padding: 20px 18px; }
+    .summary .kicker { color: #bdb9b5; margin: 0; }
+    .summary .big { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0; line-height: 1.35; }
+    .summary p { margin: 6px 0 0; font-size: 14px; color: #dedad6; }
+    .loans { display: grid; gap: 12px; }
+    @media (min-width: 720px) { .loans { grid-template-columns: repeat(2, 1fr); } }
+    .loan { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 12px; background: var(--paper); }
+    .loan h3 { font-size: 18px; margin: 8px 0 2px; letter-spacing: -0.01em; }
+    .loan .sub { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+    .st { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; }
+    .st.ok { background: #191f28; color: #fff; }
+    .st.no { background: var(--soft); color: var(--muted); }
+    .st.chk { background: #fff; color: #191f28; border: 1px solid #191f28; }
+    .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .num { background: var(--soft); border-radius: 14px; padding: 10px 12px; }
+    .num span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+    .num b { font-size: 20px; letter-spacing: -0.02em; }
+    .num small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .loan ul { margin: 8px 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; }
+    .loan li.bad { font-weight: 700; }
+    .loan li.need { color: var(--muted); }
+    .loan .src { font-size: 12px; color: var(--muted); margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
+    .loan .src a { color: var(--muted); font-weight: 700; }
+    .sec { border-top: 10px solid var(--soft); margin-top: 28px; padding-top: 14px; }
+    .sec > h2 { font-size: 21px; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .sec > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .rule { font-size: 13px; color: var(--muted); border-left: 3px solid var(--ink); padding: 6px 12px; margin: 18px 0; line-height: 1.6; }
+    .rule b { color: var(--ink); }
+    .sources { font-size: 12px; color: var(--muted); padding-left: 18px; }
+    .sources li { margin: 4px 0; }
+    .sources a { color: var(--muted); }
+    [hidden] { display: none !important; }
+    .back { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="../../" aria-label="이웨모 홈"><img src="../../assets/logo.svg" alt="ewemo"></a>
+      <span class="header-meta">Loan</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="tool-head">
+      <p class="kicker">TOOL 07</p>
+      <h1>신혼부부 정부 대출,<br>우리도 받을 수 있을까?</h1>
+      <p>버팀목 신혼부부 전세대출 · 디딤돌 신혼부부 구입대출 · 신생아 특례 대출. 주택도시기금 공식 기준으로 받을 수 있는지와 예상 금리·한도를 보여 드려요. 입력한 내용은 어디에도 저장되지 않아요.</p>
+    </section>
+
+    <form id="form" onsubmit="return false">
+      <div class="q">
+        <h2>1. 어떤 집을 구하나요?</h2>
+        <div class="opts">
+          <label><input type="radio" name="type" value="jeonse" checked><span>전세</span></label>
+          <label><input type="radio" name="type" value="buy"><span>매매 (집 사기)</span></label>
+        </div>
+      </div>
+      <div class="q">
+        <h2>2. 집은 어디에 있나요?</h2>
+        <div class="opts">
+          <label><input type="radio" name="area" value="metro" checked><span>수도권 (서울·인천·경기)</span></label>
+          <label><input type="radio" name="area" value="local"><span>수도권 외</span></label>
+        </div>
+      </div>
+      <div class="q">
+        <h2>3. 결혼은 언제?</h2>
+        <div class="opts">
+          <label><input type="radio" name="marry" value="soon" checked><span>3개월 안에 결혼 예정</span></label>
+          <label><input type="radio" name="marry" value="in7"><span>혼인신고 7년 이내</span></label>
+          <label><input type="radio" name="marry" value="over7"><span>혼인신고 7년 넘음</span></label>
+          <label><input type="radio" name="marry" value="later"><span>결혼 예정이 3개월보다 뒤</span></label>
+        </div>
+      </div>
+      <div class="q">
+        <h2>4. 아이가 있나요?</h2>
+        <div class="opts">
+          <label><input type="radio" name="kids" value="0" checked><span>없어요</span></label>
+          <label><input type="radio" name="kids" value="1"><span>1명</span></label>
+          <label><input type="radio" name="kids" value="2"><span>2명</span></label>
+          <label><input type="radio" name="kids" value="3"><span>3명 이상</span></label>
+        </div>
+        <div class="checks" style="margin-top:10px" id="baby-wrap">
+          <label><input type="checkbox" id="baby"><span>2년 안에 태어난 아이가 있어요 <small style="color:var(--muted)">(대출 신청일 기준, 2023년 1월 1일 이후 출생·입양. 임신 중은 해당 안 돼요)</small></span></label>
+        </div>
+      </div>
+      <div class="q">
+        <h2>5. 연소득 <small>(세전 총소득, 만원)</small></h2>
+        <div class="inline"><label for="inc1">신청하는 사람</label><input type="number" id="inc1" min="0" step="100" inputmode="numeric" value="4000"><span>만원</span></div>
+        <div class="inline"><label for="inc2">배우자 (예정자 포함)</label><input type="number" id="inc2" min="0" step="100" inputmode="numeric" value="3500"><span>만원</span></div>
+        <p class="hint" id="inc-sum"></p>
+      </div>
+      <div class="q">
+        <h2>6. 부부 합산 순자산 <small>(만원)</small></h2>
+        <div class="inline"><label for="asset">순자산</label><input type="number" id="asset" min="0" step="100" inputmode="numeric" value="15000"><span>만원</span></div>
+        <p class="hint">순자산 = 예금·부동산·자동차 등 자산에서 빚을 뺀 금액이에요. 정확한 계산은 기금의 자산심사 기준을 따라요.</p>
+      </div>
+      <div class="q" id="q-deposit">
+        <h2>7. 전세 보증금 <small>(만원)</small></h2>
+        <div class="inline"><label for="deposit">보증금</label><input type="number" id="deposit" min="0" step="500" inputmode="numeric" value="25000"><span>만원</span></div>
+      </div>
+      <div class="q" id="q-price" hidden>
+        <h2>7. 집값 <small>(만원, 은행 평가액 기준)</small></h2>
+        <div class="inline"><label for="price">주택 가격</label><input type="number" id="price" min="0" step="1000" inputmode="numeric" value="50000"><span>만원</span></div>
+        <div class="inline"><label for="term">대출 기간</label>
+          <select id="term" style="font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--ink)">
+            <option value="10">10년</option><option value="15">15년</option><option value="20">20년</option><option value="30" selected>30년</option>
+          </select>
+        </div>
+        <p class="hint">은행은 KB시세 등 "가격정보" → 공시가격 → 분양가 → 감정가 순서로 집값을 평가해요. 실거래가와 다를 수 있어요.</p>
+      </div>
+      <div class="q">
+        <h2>8. 기본 조건 <small>(해당하면 체크)</small></h2>
+        <div class="checks">
+          <label><input type="checkbox" id="c-house" checked><span>부부와 세대원 모두 집이 없어요 (분양권·입주권도 집으로 봐요)</span></label>
+          <label><input type="checkbox" id="c-loan" checked><span>부부 모두 지금 주택도시기금 대출·전세대출·주택담보대출을 쓰고 있지 않아요</span></label>
+          <label><input type="checkbox" id="c-size" checked><span>전용면적 85㎡ 이하예요 (수도권 외 읍·면 지역은 100㎡)</span></label>
+          <label id="c-first-wrap" hidden><input type="checkbox" id="c-first" checked><span>부부 모두 집을 사는 게 처음이에요 (생애최초)</span></label>
+        </div>
+      </div>
+    </form>
+
+    <section class="summary" aria-live="polite">
+      <p class="kicker">이웨모 자가 진단 결과</p>
+      <div class="big" id="sum-big">—</div>
+      <p id="sum-why"></p>
+    </section>
+
+    <div class="loans" id="loans"></div>
+
+    <p class="rule">
+      <b>꼭 읽어 주세요</b><br>
+      이 결과는 주택도시기금포털에 공개된 기준(2026-12-11 확인)으로 계산한 <b>참고용 자가 진단</b>이에요. 실제 대출 가능 여부와 금리·한도는 수탁은행 심사, 신용도, 자산심사, 보증기관(HF·HUG) 규정, DTI(소득 대비 상환액) 심사로 최종 결정돼요.<br>
+      · 금리는 기본금리예요. 청약통장·전자계약 등 추가 우대는 은행 서류 심사로 정해져서 넣지 않았어요.<br>
+      · 2025년 6월 27일 이전에 계약한 경우는 한도가 달라요.<br>
+      · 신청 전에 꼭 기금포털이나 수탁은행(우리·KB국민·IBK기업·NH농협·신한·하나·iM·부산·경남)에 확인하세요. 문의: 주택도시보증공사 1566-9009
+    </p>
+
+    <section class="sec">
+      <h2>출처 · 기준일</h2>
+      <p>모든 숫자는 주택도시기금포털 상품 안내 페이지에서 옮겼어요. 기준일 2026-12-11.</p>
+      <ol class="sources">
+        <li>신혼부부전용 전세자금(버팀목): <a href="https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp" target="_blank" rel="noopener">nhuf.molit.go.kr</a></li>
+        <li>신혼부부전용 구입자금(디딤돌): <a href="https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp" target="_blank" rel="noopener">nhuf.molit.go.kr</a></li>
+        <li>신생아 특례 버팀목대출(전세): <a href="https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05021401.jsp" target="_blank" rel="noopener">nhuf.molit.go.kr</a></li>
+        <li>신생아 특례 디딤돌대출(구입): <a href="https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030801.jsp" target="_blank" rel="noopener">nhuf.molit.go.kr</a></li>
+        <li>기금대출 신혼부부 소득요건 합리화 안내(2026-10-16 공지, 10-19 시행): <a href="https://nhuf.molit.go.kr/FP/FP08/FP0804/FP080402.jsp?id=3&amp;mode=S&amp;articleId=1316" target="_blank" rel="noopener">nhuf.molit.go.kr</a></li>
+        <li>지자체 결혼·출산 지원금은 지역마다 달라서 여기서 계산하지 않아요. <a href="https://www.gov.kr" target="_blank" rel="noopener">정부24</a>의 보조금24 메뉴에서 우리 지역 혜택을 찾아보세요.</li>
+      </ol>
+    </section>
+
+    <div class="actions no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn primary" id="share" type="button">예비 배우자에게 보내기</button>
+    </div>
+    <a class="back" href="../../">← 이웨모 도구 전체 보기</a>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>인스타그램 <a href="https://www.instagram.com/ewemomag/" rel="noopener" target="_blank">@ewemomag</a> <span class="heart">♥</span></p></div>
+  </footer>
+
+  <script>
+  (function () {
+    var BASE_DATE = "2026-12-11";
+    var LINK = {
+      nj: "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05020401.jsp",
+      nb: "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030601.jsp",
+      bj: "https://nhuf.molit.go.kr/FP/FP05/FP0502/FP05021401.jsp",
+      bb: "https://nhuf.molit.go.kr/FP/FP05/FP0503/FP05030801.jsp"
+    };
+
+    // ---- 금리표 (주택도시기금포털, 2026-12-11 확인) ----
+    // 전세: 소득구간 x 보증금구간(5천 이하, 5천~1억, 1억~1.5억, 1.5억 초과)
+    var R_NJ = [ [2000, [1.9, 2.0, 2.1, 2.2]], [4000, [2.2, 2.3, 2.4, 2.5]], [6000, [2.6, 2.7, 2.8, 2.9]], [7500, [3.0, 3.1, 3.2, 3.3]] ];
+    var R_BJ = [ [2000, [1.3, 1.4, 1.5, 1.6]], [4000, [1.6, 1.7, 1.8, 1.9]], [6000, [1.9, 2.0, 2.1, 2.2]], [7500, [2.2, 2.3, 2.4, 2.5]],
+                 [10000, [2.55, 2.65, 2.75, 2.85]], [13000, [2.9, 3.0, 3.1, 3.2]], [15000, [3.25, 3.35, 3.45, 3.55]], [17000, [3.6, 3.7, 3.8, 3.9]], [20000, [4.0, 4.1, 4.2, 4.3]] ];
+    // 구입: 소득구간 x 기간(10, 15, 20, 30년)
+    var R_NB = [ [2000, [2.55, 2.65, 2.75, 2.80]], [4000, [2.90, 3.00, 3.10, 3.15]], [7000, [3.25, 3.35, 3.45, 3.50]], [8500, [3.60, 3.70, 3.80, 3.85]] ];
+    var R_BB = [ [2000, [1.8, 1.9, 2.0, 2.05]], [4000, [2.15, 2.25, 2.35, 2.40]], [6000, [2.40, 2.50, 2.60, 2.65]], [8500, [2.65, 2.75, 2.85, 2.90]],
+                 [10000, [2.90, 3.00, 3.10, 3.20]], [13000, [3.20, 3.30, 3.40, 3.50]], [15000, [3.50, 3.60, 3.70, 3.80]], [17000, [3.85, 3.95, 4.05, 4.15]], [20000, [4.20, 4.30, 4.40, 4.50]] ];
+
+    function $(id) { return document.getElementById(id); }
+    function val(n) { var el = document.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ""; }
+    function num(id) { var v = parseFloat($(id).value); return v > 0 ? v : 0; }
+    function won(man) {
+      man = Math.floor(man);
+      if (man >= 10000) { var e = Math.floor(man / 10000), r = man % 10000; return e + "억" + (r ? " " + r.toLocaleString() + "만" : "") + "원"; }
+      return man.toLocaleString() + "만원";
+    }
+    function pct(x) { return (Math.round(x * 100) / 100).toFixed(2).replace(/0$/, "") + "%"; }
+    function row(table, inc) { for (var i = 0; i < table.length; i++) if (inc <= table[i][0]) return table[i][1]; return null; }
+    function depCol(d) { return d <= 5000 ? 0 : d <= 10000 ? 1 : d <= 15000 ? 2 : 3; }
+    function termCol(t) { return { 10: 0, 15: 1, 20: 2, 30: 3 }[t]; }
+
+    function evaluate() {
+      var type = val("type"), metro = val("area") === "metro", marry = val("marry");
+      var kids = +val("kids"), baby = $("baby").checked;
+      var i1 = num("inc1"), i2 = num("inc2"), inc = i1 + i2, dual = i1 > 0 && i2 > 0;
+      var asset = num("asset"), dep = num("deposit"), price = num("price"), term = +$("term").value;
+      var noHouse = $("c-house").checked, noLoan = $("c-loan").checked, size = $("c-size").checked, first = $("c-first").checked;
+      var newly = marry === "soon" || marry === "in7";
+      var out = [];
+
+      function common(bad, need) {
+        if (!noHouse) bad.push("세대원 전원이 무주택이어야 해요.");
+        if (!noLoan) need.push("이미 쓰고 있는 기금·전세·주택담보대출이 있으면 원칙적으로 안 돼요 (기금 전세대출은 실행일에 갚는 조건 등 예외가 있어요). 은행에 확인하세요.");
+        if (!size) bad.push("전용면적 85㎡(수도권 외 읍·면 100㎡) 이하 주택만 돼요.");
+      }
+
+      if (type === "jeonse") {
+        // 신혼부부전용 전세자금
+        (function () {
+          var bad = [], need = [], note = [], single = false, rate = null, cap = metro ? 25000 : 16000, depMax = metro ? 40000 : 30000;
+          if (!newly) bad.push("혼인 7년 이내이거나 3개월 안에 결혼할 예정이어야 해요.");
+          if (inc > 7500) { if (i1 <= 5000) { single = true; note.push("부부 합산 7,500만원을 넘지만 신청인 소득이 5,000만원 이하라 신청인 1명 소득으로 심사받을 수 있어요 (신청인이 임대차계약의 임차인이어야 해요)."); } else bad.push("부부 합산 연소득 7,500만원 이하여야 해요 (또는 신청인 본인 소득 5,000만원 이하)."); }
+          if (asset > 34500) bad.push("부부 합산 순자산 3.45억원 이하여야 해요.");
+          if (dep > depMax) bad.push("보증금이 " + (metro ? "수도권 4억" : "수도권 외 3억") + "원 이하인 집만 돼요.");
+          common(bad, need);
+          if (!bad.length) {
+            var r = single ? R_NJ[R_NJ.length - 1][1][depCol(dep)] + 0.3 : row(R_NJ, inc)[depCol(dep)];
+            rate = r;
+          }
+          var limit = Math.min(cap, dep * 0.8);
+          var pref = kids >= 3 ? 0.7 : kids === 2 ? 0.5 : kids === 1 ? 0.3 : 0;
+          out.push({ name: "버팀목 신혼부부 전세대출", sub: "신혼부부전용 전세자금 · 2년 단위, 최장 10년", url: LINK.nj, bad: bad, need: need, note: note,
+            rate: rate, rateNote: rateNote(rate, metro, pref, 1.0, single, "자녀 1명당 4년 적용"), limit: bad.length ? null : limit,
+            limitNote: "보증금의 80%와 " + (metro ? "수도권 2.5억" : "수도권 외 1.6억") + "원 중 작은 금액. 보증기관(HF·HUG) 심사로 줄 수 있어요." });
+        })();
+        // 신생아 특례 버팀목
+        (function () {
+          var bad = [], need = [], note = [], rate = null, depMax = metro ? 50000 : 40000;
+          if (!baby) bad.push("대출 신청일 기준 2년 안에 출산(입양)한 가구만 돼요 (2023.1.1. 이후 출생아).");
+          if (dual) { if (inc > 20000 || i1 > 13000 || i2 > 13000) bad.push("맞벌이는 합산 2억원 이하, 각자 1.3억원 이하여야 해요."); }
+          else if (inc > 13000) bad.push("외벌이는 부부 합산 연소득 1.3억원 이하여야 해요.");
+          if (asset > 34500) bad.push("부부 합산 순자산 3.45억원 이하여야 해요.");
+          if (dep > depMax) bad.push("보증금이 " + (metro ? "수도권 5억" : "수도권 외 4억") + "원 이하인 집만 돼요.");
+          common(bad, need);
+          if (!bad.length) rate = row(R_BJ, inc)[depCol(dep)];
+          note.push("특례금리는 기본 4년 적용되고, 이후에는 소득에 따라 금리가 올라가요. 추가 출산 시 우대·기간 연장이 있어요.");
+          out.push({ name: "신생아 특례 버팀목대출", sub: "출산 가구 전세대출 · 결혼 여부 상관없음", url: LINK.bj, bad: bad, need: need, note: note,
+            rate: rate, rateNote: rateNote(rate, metro, 0, 1.0, false, ""), limit: bad.length ? null : Math.min(24000, dep * 0.8),
+            limitNote: "보증금의 80%와 2.4억원 중 작은 금액. 보증기관(HF·HUG) 심사로 줄 수 있어요." });
+        })();
+      } else {
+        var ltvNote = metro ? "수도권 LTV 70%" : "수도권 외 LTV 80% (규제지역이면 70%)";
+        // 신혼부부전용 구입자금
+        (function () {
+          var bad = [], need = [], note = [], single = false, rate = null, ltv = metro ? 0.7 : 0.8;
+          if (!newly) bad.push("혼인 7년 이내이거나 3개월 안에 결혼할 예정이어야 해요.");
+          if (!first) bad.push("부부 모두 생애최초 주택 구입이어야 해요.");
+          if (inc > 8500) { if (i1 <= 6000) { single = true; note.push("부부 합산 8,500만원을 넘지만 신청인 소득이 6,000만원 이하라 신청인 1명 소득으로 심사받을 수 있어요 (신청인이 매매계약의 매수인이어야 하고, DTI도 신청인 소득으로 봐요)."); } else bad.push("부부 합산 연소득 8,500만원 이하여야 해요 (또는 신청인 본인 소득 6,000만원 이하)."); }
+          if (asset > 51100) bad.push("부부 합산 순자산 5.11억원 이하여야 해요.");
+          if (price > 60000) bad.push("집값(평가액) 6억원 이하인 집만 돼요.");
+          common(bad, need);
+          if (!bad.length) rate = single ? R_NB[R_NB.length - 1][1][termCol(term)] + 0.3 : row(R_NB, inc)[termCol(term)];
+          var pref = kids >= 3 ? 0.7 : kids === 2 ? 0.5 : kids === 1 ? 0.3 : 0;
+          out.push({ name: "디딤돌 신혼부부 구입대출", sub: "신혼부부전용 구입자금 · " + term + "년 기준", url: LINK.nb, bad: bad, need: need, note: note,
+            rate: rate, rateNote: rateNote(rate, metro, pref, 1.2, single, "자녀 1명당 5년 적용"), limit: bad.length ? null : Math.min(32000, price * ltv),
+            limitNote: "집값 × " + ltvNote + "와 3.2억원 중 작은 금액. DTI 60%, 선순위 채권·임대보증금이 있으면 줄어요." });
+        })();
+        // 신생아 특례 디딤돌
+        (function () {
+          var bad = [], need = [], note = [], rate = null, ltv = (first && !metro) ? 0.8 : 0.7;
+          if (!baby) bad.push("대출 신청일 기준 2년 안에 출산(입양)한 가구만 돼요 (2023.1.1. 이후 출생아).");
+          if (dual) { if (inc > 20000 || i1 > 13000 || i2 > 13000) bad.push("맞벌이는 합산 2억원 이하, 각자 1.3억원 이하여야 해요."); }
+          else if (inc > 13000) bad.push("외벌이는 부부 합산 연소득 1.3억원 이하여야 해요.");
+          if (asset > 51100) bad.push("부부 합산 순자산 5.11억원 이하여야 해요.");
+          if (price > 90000) bad.push("집값(평가액) 9억원 이하인 집만 돼요.");
+          common(bad, need);
+          if (!bad.length) rate = row(R_BB, inc)[termCol(term)];
+          note.push("특례금리는 기본 5년 적용되고, 이후에는 소득에 따라 금리가 올라가요. 추가 출산 시 우대·기간 연장이 있어요.");
+          out.push({ name: "신생아 특례 디딤돌대출", sub: "출산 가구 구입대출 · " + term + "년 기준", url: LINK.bb, bad: bad, need: need, note: note,
+            rate: rate, rateNote: rateNote(rate, metro, 0, 1.2, false, ""), limit: bad.length ? null : Math.min(40000, price * ltv),
+            limitNote: "집값 × LTV " + Math.round(ltv * 100) + "%" + (first ? " (생애최초는 수도권 외 80%, 수도권·규제지역 70%)" : " (생애최초가 아니면 70%)") + "와 4억원 중 작은 금액. DTI 60% 심사가 있어요." });
+        })();
+      }
+      return out;
+    }
+
+    function rateNote(rate, metro, pref, floor, single, prefRule) {
+      if (rate == null) return "";
+      var t = [];
+      if (single) t.push("신청인 1명 소득 기준이라 최고금리 + 0.3%p를 적용했어요.");
+      if (!metro) t.push("지방 소재 주택이면 0.2%p 인하 → 연 " + pct(rate - 0.2) + ".");
+      if (pref) t.push("자녀 우대 −" + pref + "%p를 받으면 약 연 " + pct(Math.max(floor, rate - pref - (metro ? 0 : 0.2))) + " (" + prefRule + ", 은행 서류 심사로 확정).");
+      return t.join(" ");
+    }
+
+    function render() {
+      var type = val("type");
+      $("q-deposit").hidden = type !== "jeonse";
+      $("q-price").hidden = type === "jeonse";
+      $("c-first-wrap").hidden = type === "jeonse";
+      var i1 = num("inc1"), i2 = num("inc2");
+      $("inc-sum").textContent = "부부 합산 " + won(i1 + i2) + (i1 > 0 && i2 > 0 ? " · 맞벌이" : " · 외벌이");
+
+      var res = evaluate(), okCount = 0;
+      $("loans").innerHTML = res.map(function (r) {
+        var ok = !r.bad.length && !r.need.length, no = r.bad.length > 0;
+        if (!no) okCount++;
+        var st = no ? '<span class="st no">어려워요</span>' : ok ? '<span class="st ok">받을 수 있어요 (예상)</span>' : '<span class="st chk">공식 확인 필요</span>';
+        var nums = no ? "" : '<div class="nums">' +
+          '<div class="num"><span>예상 기본금리</span><b>연 ' + pct(r.rate) + '</b><small>' + r.rateNote + '</small></div>' +
+          '<div class="num"><span>예상 최대 한도</span><b>' + won(r.limit) + '</b><small>' + r.limitNote + '</small></div></div>';
+        var list = r.bad.map(function (t) { return '<li class="bad">' + t + '</li>'; })
+          .concat(r.need.map(function (t) { return '<li class="need">' + t + '</li>'; }))
+          .concat(no ? [] : r.note.map(function (t) { return '<li>' + t + '</li>'; }));
+        return '<article class="loan">' + st + '<h3>' + r.name + '</h3><p class="sub">' + r.sub + '</p>' + nums +
+          (list.length ? '<ul>' + list.join("") + '</ul>' : '') +
+          '<p class="src">출처: <a href="' + r.url + '" target="_blank" rel="noopener">주택도시기금포털 상품 안내</a> · 기준일 ' + BASE_DATE + '</p></article>';
+      }).join("");
+
+      if (okCount === 0) {
+        $("sum-big").textContent = "지금 조건으로는 두 상품 모두 어려워요";
+        $("sum-why").textContent = "아래 카드에서 어떤 조건이 걸리는지 확인해 보세요. 조건이 바뀌면(혼인신고, 출산, 보증금 조정 등) 다시 계산해 보세요.";
+      } else {
+        var names = res.filter(function (r) { return !r.bad.length; }).map(function (r) { return r.name; });
+        $("sum-big").textContent = names.join(" · ");
+        $("sum-why").textContent = "입력한 조건으로 신청해 볼 수 있는 대출이에요. 신용도·DTI·보증 심사는 반영하지 않았으니 최종 결과는 은행에서 확인하세요.";
+      }
+    }
+
+    $("form").addEventListener("change", render);
+    $("form").addEventListener("input", render);
+    $("share").addEventListener("click", function () {
+      var url = location.origin + location.pathname + "?utm_source=share&utm_medium=link&utm_campaign=loan_share";
+      if (navigator.share) { navigator.share({ title: "신혼부부 정부 대출 자격 확인 · 이웨모", url: url }).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { alert("링크를 복사했어요"); });
+    });
+    render();
+  })();
+  </script>
+  <script src="../../assets/motion.js?v=4" defer></script>
+  <script src="../../assets/min-faq.js?v=2" defer></script>
+  <script src="../../assets/min-chat.js?v=1" defer></script>
+</body>
+</html>
