@@ -204,3 +204,15 @@ button, label, summary { -webkit-tap-highlight-color: transparent; }
   .site-header, .site-footer, .no-print { display: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
+
+/* 광고 자리 (홈 하단) */
+.section-desc { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.ad-grid { padding-top: 10px; }
+body.home .card.ad-slot { border: 1.5px dashed rgba(139, 149, 161, .45); background: rgba(255, 255, 255, .18); }
+body.home .card.ad-slot h2 { font-size: 16px; font-weight: 700; color: var(--sub); }
+.card.ad-intro .go { font-size: 13px; word-break: break-all; }
+.site-footer .biz { font-size: 12px; margin-top: 14px; }
+.site-footer .biz + .biz { margin-top: 2px; }
+.site-footer .biz a { font-weight: 600; color: var(--muted); }
+.card.ad-intro { grid-column: span 2; }
+@media (min-width: 720px) and (max-width: 999px) { .card.ad-intro { grid-column: span 3; } }
