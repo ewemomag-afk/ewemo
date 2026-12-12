@@ -1,4 +1,4 @@
-/* 이웨모 상담 도우미 "민" — 화면(채팅 창). 답변 내용은 min-faq.js에서 고칩니다.
+/* 이웨모 상담 도우미 "Min" — 화면(채팅 창). 답변 내용은 min-faq.js에서 고칩니다.
    서버·API 없이 매뉴얼 안에서만 답하고, 못 찾으면 메일 문의로 안내합니다. 대화는 저장하지 않습니다. */
 (function () {
   var M = window.EWEMO_MIN; if (!M) return;
@@ -31,9 +31,9 @@
 
   function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.textContent = h; return e; }
   var fab = el("button", "mn-fab"); fab.type = "button"; fab.setAttribute("aria-label", "상담 창 열기");
-  fab.innerHTML = '<i>민</i>궁금한 점 물어보기';
-  var box = el("div", "mn-box"); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "이웨모 상담 도우미 민");
-  box.innerHTML = '<div class="mn-head"><i>민</i><div><b>민 · 이웨모 상담 도우미</b><small>정해진 안내 안에서 자동으로 답해요</small></div><button class="mn-x" type="button" aria-label="닫기">×</button></div>'
+  fab.innerHTML = '<i>M</i>궁금한 점 물어보기';
+  var box = el("div", "mn-box"); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "이웨모 상담 도우미 Min");
+  box.innerHTML = '<div class="mn-head"><i>M</i><div><b>Min · 이웨모 상담 도우미</b><small>정해진 안내 안에서 자동으로 답해요</small></div><button class="mn-x" type="button" aria-label="닫기">×</button></div>'
     + '<div class="mn-log" aria-live="polite"></div>'
     + '<form class="mn-form"><input type="text" placeholder="궁금한 점을 적어 주세요" maxlength="200" aria-label="질문 입력"><button type="submit">보내기</button></form>'
     + '<div class="mn-note">대화 내용은 저장되지 않아요 · 개인정보는 적지 마세요</div>';
