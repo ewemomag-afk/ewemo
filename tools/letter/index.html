@@ -11,6 +11,7 @@
 <meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og3.jpg">
 <meta property="og:url" content="https://ewemomag-afk.github.io/ewemo/tools/letter/">
 <meta name="theme-color" content="#4b5844">
+<link rel="preload" href="fonts/hand/ansang.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* 손글씨 폰트 (태현 PC 보관본, 자주 쓰는 한글 2,350자만 담아 가볍게) */
@@ -212,6 +213,8 @@ a.mc:hover{transform:translateY(-1px)}
 .sbar .replay.on{opacity:1;pointer-events:auto}
 .hint,.tapread{position:absolute;left:0;right:0;text-align:center;font-family:var(--hand);font-size:22px;color:var(--cream);z-index:9;pointer-events:none}
 .tapread{opacity:0;transition:opacity .8s}.tapread.on{opacity:.9}
+/* 손글씨 폰트가 준비되기 전엔 안내 문구를 숨김(기본 글꼴로 잠깐 보였다 바뀌는 현상 방지) */
+.hint{opacity:0}.hint,.tapread{visibility:hidden}html.hf .hint,html.hf .tapread{visibility:visible}
 .cta{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:21;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .9s,transform .9s;pointer-events:none}
 .cta.on{opacity:1;transform:none;pointer-events:auto}
 .cta .exp{display:block;font-size:11px;color:var(--cream);opacity:.85;margin-bottom:8px}
@@ -296,6 +299,7 @@ a.mc:hover{transform:translateY(-1px)}
 
 <script>
 /* 카카오톡 안 브라우저에서 편지를 '쓰려고' 열면 휴대폰 기본 브라우저로 넘김(사진 고르기가 갤러리로 바로 열리도록). 받은 편지 열기는 그대로 */
+(function(){var d=document.documentElement,ok=function(){d.classList.add('hf')};try{document.fonts.load("22px Ansang","봉투를 눌러 열어 보세요").then(ok,ok)}catch(e){ok()}setTimeout(ok,2500)})();
 (function(){try{var u=navigator.userAgent||'';if(/KAKAOTALK/i.test(u)&&!/[?&]l=/.test(location.search)&&location.hash!=='#demo'&&!sessionStorage.getItem('kx')){sessionStorage.setItem('kx','1');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}}catch(e){}})();
 </script>
 <script>
