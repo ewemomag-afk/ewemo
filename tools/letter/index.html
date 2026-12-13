@@ -8,9 +8,9 @@
 <meta name="description" content="편지지를 고르고, 사진과 손글씨 편지를 넣어 봉투째 보내요. 이웨모 연말 편지">
 <meta property="og:title" content="편지가 도착했어요">
 <meta property="og:description" content="봉투를 눌러 열어 보세요 · 이웨모 연말 편지">
-<meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og4.jpg">
+<meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og5.jpg">
 <meta property="og:url" content="https://ewemomag-afk.github.io/ewemo/tools/letter/">
-<meta name="theme-color" content="#4b5844">
+<meta name="theme-color" content="#515539">
 <link rel="preload" href="fonts/hand/ansang.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -42,7 +42,10 @@ img{display:block;max-width:100%;-webkit-user-drag:none;user-select:none}
 .dd svg .f{fill:currentColor;stroke:none}
 
 /* ---------- 첫 화면 (포스터) ---------- */
-#home,#make,#scene{background:var(--stripes);color:var(--cream)}
+#home,#make,#scene{background:#515539 url(img/bg/fabric.webp) center/cover;color:var(--cream)}
+/* 원단 위 금색 자수 별: 듬성듬성, 화면마다 무작위 배치 */
+.sky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sky img{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.35))}
 .hbar{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
   padding:max(14px,env(safe-area-inset-top)) 18px 0;font-family:var(--cond);font-weight:600;font-size:11.5px;letter-spacing:.14em}
 .hbar a{color:inherit;text-decoration:none}
@@ -592,6 +595,14 @@ function wiggle(b){b.classList.remove('wig');void b.offsetWidth;b.classList.add(
 let idleT=null;
 function idleWiggle(){clearInterval(idleT);if(reduce)return;idleT=setInterval(()=>{const ps=[...document.querySelectorAll('.pick')];if(!ps.length||$('#home').classList.contains('hidden'))return;
   wiggle(ps[Math.random()*ps.length|0])},1700)}
+function sky(host){let k=host.querySelector('.sky');if(!k){k=document.createElement('div');k.className='sky';host.prepend(k)}
+  if(k.dataset.w==String(innerWidth))return;k.dataset.w=innerWidth;k.innerHTML='';
+  const W=innerWidth,H=innerHeight,n=W>700?10:6,pts=[];let tries=0;
+  while(pts.length<n&&tries++<400){const x=4+Math.random()*92,y=4+Math.random()*92;
+    if(pts.some(([a,b])=>Math.hypot((a-x)*W/100,(b-y)*H/100)<Math.min(W,H)*.28))continue;pts.push([x,y])}
+  for(const [x,y] of pts){const i=new Image();i.src='img/bg/star'+Math.floor(Math.random()*13)+'.webp';i.alt='';
+    const sz=(W>700?30:24)+Math.random()*(W>700?14:10);Object.assign(i.style,{left:x+'%',top:y+'%',width:sz+'px'});i.style.setProperty('--r',(Math.random()*50-25).toFixed(0)+'deg');k.appendChild(i)}}
+['#home','#make','#scene'].forEach(q=>sky($(q)));addEventListener('resize',()=>['#home','#make','#scene'].forEach(q=>sky($(q))));
 function showHome(){hideAll();$('#home').classList.remove('hidden');resetHome();stitchAll();layoutHome(true);idleWiggle();M.busy=false}
 function resetHome(){$('#hTitle').style.opacity='';document.querySelectorAll('.pick').forEach(p=>{p.style.opacity='';p.style.visibility=''})}
 
@@ -908,7 +919,7 @@ async function shareKakao(){
   const url=await getUrl($('#bKakao'));if(!url)return;
   try{const K=await loadKakao();
     K.Share.sendDefault({objectType:'feed',content:{title:`${M.to}에게 편지가 도착했어요`,description:`${M.from?M.from+'의 ':''}연말 편지 · 봉투를 눌러 열어 보세요`,
-      imageUrl:new URL('img/og4.jpg',location.href).href,imageWidth:800,imageHeight:420,link:{mobileWebUrl:url,webUrl:url}},
+      imageUrl:new URL('img/og5.jpg',location.href).href,imageWidth:800,imageHeight:420,link:{mobileWebUrl:url,webUrl:url}},
       buttons:[{title:'편지 열어 보기',link:{mobileWebUrl:url,webUrl:url}}]});
   }catch(e){
     if(navigator.share){try{await navigator.share({title:'편지가 도착했어요',text:`${M.to}에게 연말 편지가 도착했어요. 봉투를 눌러 열어 보세요`,url})}catch(_){}}
@@ -981,8 +992,9 @@ function storyPrep(kind,d){story.kind=kind;story.blob=null;story.p=drawStory(kin
 async function drawStory(kind,d){
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   // 초록 세로 줄무늬 + 종이 결
-  const sw=72;for(let i=0;i*sw<W;i++){x.fillStyle=i%2?'#4b5844':'#76826a';x.fillRect(i*sw,0,sw,H)}
-  try{const pp=await loadImg('img/paper.webp');x.globalAlpha=.10;x.globalCompositeOperation='multiply';for(let yy=0;yy<H;yy+=512)for(let xx=0;xx<W;xx+=512)x.drawImage(pp,xx,yy);x.globalAlpha=1;x.globalCompositeOperation='source-over'}catch(e){}
+  try{const fb=await loadImg('img/bg/fabric.webp');const sc=Math.max(W/fb.naturalWidth,H/fb.naturalHeight);x.drawImage(fb,(W-fb.naturalWidth*sc)/2,(H-fb.naturalHeight*sc)/2,fb.naturalWidth*sc,fb.naturalHeight*sc)}catch(e){x.fillStyle='#515539';x.fillRect(0,0,W,H)}
+  for(const [sx,sy,ss,r,q] of [[150,170,70,-12,0],[930,140,62,10,3],[110,1300,64,8,6],[960,1150,58,-18,9],[880,1700,66,14,1],[180,1760,56,-6,11]]){try{const si=await loadImg('img/bg/star'+q+'.webp');x.save();x.translate(sx,sy);x.rotate(r*Math.PI/180);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=3;x.shadowOffsetY=2;x.drawImage(si,-ss/2,-ss/2,ss,ss*si.naturalHeight/si.naturalWidth);x.restore()}catch(e){}}
+  
   // 봉투(닫힌 모습) + 실링
   const D=DESIGNS.find(z=>z.k===d.e)||DESIGNS[1],m=D.m;
   const env=await loadImg(`img/env/${D.k}-closed.webp`);const ew=820,k=ew/640,eh=ew*env.naturalHeight/env.naturalWidth;
