@@ -8,7 +8,7 @@
 <meta name="description" content="편지지를 고르고, 사진과 손글씨 편지를 넣어 봉투째 보내요. 이웨모 연말 편지">
 <meta property="og:title" content="편지가 도착했어요">
 <meta property="og:description" content="봉투를 눌러 열어 보세요 · 이웨모 연말 편지">
-<meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og2.jpg">
+<meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og3.jpg">
 <meta property="og:url" content="https://ewemomag-afk.github.io/ewemo/tools/letter/">
 <meta name="theme-color" content="#4b5844">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -900,7 +900,7 @@ async function shareKakao(){
   const url=await getUrl($('#bKakao'));if(!url)return;
   try{const K=await loadKakao();
     K.Share.sendDefault({objectType:'feed',content:{title:`${M.to}에게 편지가 도착했어요`,description:`${M.from?M.from+'의 ':''}연말 편지 · 봉투를 눌러 열어 보세요`,
-      imageUrl:new URL('img/og2.jpg',location.href).href,imageWidth:800,imageHeight:420,link:{mobileWebUrl:url,webUrl:url}},
+      imageUrl:new URL('img/og3.jpg',location.href).href,imageWidth:800,imageHeight:420,link:{mobileWebUrl:url,webUrl:url}},
       buttons:[{title:'편지 열어 보기',link:{mobileWebUrl:url,webUrl:url}}]});
   }catch(e){
     if(navigator.share){try{await navigator.share({title:'편지가 도착했어요',text:`${M.to}에게 연말 편지가 도착했어요. 봉투를 눌러 열어 보세요`,url})}catch(_){}}
