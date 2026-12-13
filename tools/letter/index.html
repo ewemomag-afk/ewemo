@@ -211,6 +211,7 @@ a.mc:hover{transform:translateY(-1px)}
   padding:max(14px,env(safe-area-inset-top)) 16px 0;font-family:var(--cond);font-weight:600;font-size:11.5px;letter-spacing:.14em;min-height:44px}
 .sbar .replay{font-family:var(--ui);letter-spacing:0;font-weight:400;font-size:12.5px;border:1.5px solid var(--line);border-radius:999px;padding:5px 11px;background:#fff;opacity:0;transition:opacity .5s;pointer-events:none}
 .sbar .replay.on{opacity:1;pointer-events:auto}
+.sbtn{display:flex;gap:6px}.sbar .replay.snd{min-width:34px;text-align:center;color:var(--ink);font-size:14px;padding:3px 10px}.sbar .replay.snd.off{text-decoration:line-through;color:#8a8a80}
 .hint,.tapread{position:absolute;left:0;right:0;text-align:center;font-family:var(--hand);font-size:22px;color:var(--cream);z-index:9;pointer-events:none}
 .tapread{opacity:0;transition:opacity .8s}.tapread.on{opacity:.9}
 /* 손글씨 폰트가 준비되기 전엔 안내 문구를 숨김(기본 글꼴로 잠깐 보였다 바뀌는 현상 방지) */
@@ -275,7 +276,7 @@ a.mc:hover{transform:translateY(-1px)}
 
 <!-- 3. 받는 화면 -->
 <section id="scene" class="screen hidden" aria-label="도착한 편지">
-  <div class="sbar"><span>A LETTER FOR YOU</span><button class="replay" id="bReplay">↻ 다시 보기</button></div>
+  <div class="sbar"><span>A LETTER FOR YOU</span><div class="sbtn"><button class="replay snd" id="bSnd" aria-label="음악 끄기">♪</button><button class="replay" id="bReplay">↻ 다시 보기</button></div></div>
   <div class="doodles" id="sDood"></div>
   <div id="sstage"></div>
   <div class="hint" id="hint">봉투를 눌러 열어 보세요</div>
@@ -963,8 +964,16 @@ function playScene(){
   jitter(true);S.state='idle';
   let b=0;clearInterval(S.blinkT);S.blinkT=setInterval(()=>{if(S.state!=='idle'){clearInterval(S.blinkT);return}h.style.opacity=(b++%8<6)?1:.25},F);
 }
+/* 오르골 캐롤: 고요한 밤·위 위시 유·기쁘다 구주 오셨네 중 무작위. 휴대폰은 터치가 있어야 소리가 나서 봉투 여는 순간 재생 */
+const BGM=['silent','wish','joy'];let bgm=null,bgmOff=false;
+function bgmStart(){try{if(bgmOff)return;if(!bgm){bgm=new Audio('music/'+BGM[Math.floor(Math.random()*BGM.length)]+'.mp3');bgm.loop=true}
+  bgm.volume=0;const pr=bgm.play();if(pr&&pr.catch)pr.catch(()=>{});let v=0;const t=setInterval(()=>{v=Math.min(.55,v+.05);try{bgm.volume=v}catch(e){}if(v>=.55)clearInterval(t)},120);
+  $('#bSnd').classList.add('on')}catch(e){}}
+function bgmStop(){try{if(bgm){bgm.pause()}}catch(e){}}
+$('#bSnd').onclick=e=>{e.stopPropagation();bgmOff=!bgmOff;$('#bSnd').classList.toggle('off',bgmOff);$('#bSnd').setAttribute('aria-label',bgmOff?'음악 켜기':'음악 끄기');if(bgmOff)bgmStop();else bgmStart()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(bgm&&!bgmOff&&S.state&&S.state!=='idle')bgm.play().catch(()=>{})});
 async function openEnvelope(){
-  if(S.state!=='idle')return;S.state='opening';$('#hint').style.opacity=0;
+  if(S.state!=='idle')return;S.state='opening';bgmStart();$('#hint').style.opacity=0;
   const E=S.E,g=S.g;
   if(E.deco){for(const [t,o] of [['translate(-2%,-1%) rotate(-2deg)',1],['translate(-8%,-6%) rotate(-6deg)',.9],['translate(-22%,-14%) rotate(-12deg)',.6],['translate(-40%,-24%) rotate(-20deg)',.25]]){E.deco.style.transform=t;E.deco.style.opacity=o;await sleep(F)}E.setDeco(false)}
   // 실링이 톡 떨어짐
@@ -1015,7 +1024,7 @@ $('#goneMake').onclick=e=>{e.preventDefault();history.pushState(null,'',PAGE_URL
 
 /* ===== 화면 전환 ===== */
 function stopScene(){jitter(false);clearInterval(S.blinkT);S.state='off';$('#modal').classList.remove('on')}
-function hideAll(){stopScene();['#make','#scene','#home'].forEach(q=>$(q).classList.add('hidden'))}
+function hideAll(){stopScene();bgmStop();$('#bSnd').classList.remove('on');['#make','#scene','#home'].forEach(q=>$(q).classList.add('hidden'))}
 function route(){
   const d=readLink();
   if(d&&!d.error){startScene(d,false);return}
