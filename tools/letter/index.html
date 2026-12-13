@@ -220,6 +220,7 @@ a.mc:hover{transform:translateY(-1px)}
 .cta.on{opacity:1;transform:none;pointer-events:auto}
 .cta .exp{display:block;font-size:11px;color:var(--cream);opacity:.85;margin-bottom:8px}
 .cta .mk{display:inline-block;font-size:12.5px;padding:6px 13px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:var(--ink);text-decoration:none}
+.cta .mk.ig{font-family:inherit;cursor:pointer;margin-left:4px;background:linear-gradient(135deg,#fdf1e2,#f6e0e6);}
 .cta .by{display:block;margin-top:7px;font-family:var(--cond);font-weight:600;font-size:10px;letter-spacing:.16em;color:var(--cream);opacity:.55;text-decoration:none}
 .pvbar{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:22;display:flex;justify-content:center}
 .gone{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -283,7 +284,7 @@ a.mc:hover{transform:translateY(-1px)}
   <div class="tapread" id="tapread">편지를 눌러 읽어 보세요</div>
   <div class="cta" id="cta">
     <span class="exp" id="expNote"></span>
-    <a class="mk" id="ctaMake" href="./">나도 연말 편지 보내기 →</a>
+    <a class="mk" id="ctaMake" href="./">나도 연말 편지 보내기 →</a> <button class="mk ig" id="bStory" type="button">인스타 스토리 ↗</button>
     <a class="by" href="https://ewemomag-afk.github.io/ewemo/">EWEMO · 이 세상 웨딩의 모든 것</a>
   </div>
   <div class="pvbar hidden" id="pvbar"><button class="btn sm" id="pvBack">← 돌아가서 보내기</button></div>
@@ -972,6 +973,56 @@ function bgmStart(){try{if(bgmOff)return;if(!bgm){bgm=new Audio('music/'+BGM[Mat
 function bgmStop(){try{if(bgm){bgm.pause()}}catch(e){}}
 $('#bSnd').onclick=e=>{e.stopPropagation();bgmOff=!bgmOff;$('#bSnd').classList.toggle('off',bgmOff);$('#bSnd').setAttribute('aria-label',bgmOff?'음악 켜기':'음악 끄기');if(bgmOff)bgmStop();else bgmStart()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else if(bgm&&!bgmOff&&S.state&&S.state!=='idle')bgm.play().catch(()=>{})});
+/* ===== 인스타 스토리 공유: 세로 이미지(1080x1920)를 미리 만들어 두고, 누르면 휴대폰 공유창 → 인스타그램 → 스토리 =====
+   편지 내용·개인 링크는 넣지 않음. 링크 스티커용으로 편지 만들기 주소를 복사해 둠 */
+const STORY_URL='https://ewemomag-afk.github.io/ewemo/tools/letter/';
+const story={kind:null,blob:null,p:null};
+function storyPrep(kind,d){story.kind=kind;story.blob=null;story.p=drawStory(kind,d).then(b=>{story.blob=b;return b}).catch(e=>{console.warn('story',e);return null});return story.p}
+async function drawStory(kind,d){
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  // 초록 세로 줄무늬 + 종이 결
+  const sw=72;for(let i=0;i*sw<W;i++){x.fillStyle=i%2?'#4b5844':'#76826a';x.fillRect(i*sw,0,sw,H)}
+  try{const pp=await loadImg('img/paper.webp');x.globalAlpha=.10;x.globalCompositeOperation='multiply';for(let yy=0;yy<H;yy+=512)for(let xx=0;xx<W;xx+=512)x.drawImage(pp,xx,yy);x.globalAlpha=1;x.globalCompositeOperation='source-over'}catch(e){}
+  // 봉투(닫힌 모습) + 실링
+  const D=DESIGNS.find(z=>z.k===d.e)||DESIGNS[1],m=D.m;
+  const env=await loadImg(`img/env/${D.k}-closed.webp`);const ew=820,k=ew/640,eh=ew*env.naturalHeight/env.naturalWidth;
+  const ex=(W-ew)/2,ey=780;
+  x.save();x.shadowColor='rgba(20,25,15,.45)';x.shadowBlur=40;x.shadowOffsetY=18;x.drawImage(env,ex,ey,ew,eh);x.restore();
+  const sk=(SEALS.find(z=>z[0]===d.s)||SEALS[0])[0];
+  try{const se=await loadImg(`img/seal/${sk}.webp`);const ss=640*.224*k*1.08,sy=Math.min(2*G.hinge-m.apex-18,m.bottom-80);
+    const cx=W/2,cy=ey+(sy-m.closedTop)*k;x.save();x.translate(cx,cy);x.rotate(-5*Math.PI/180);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=10;x.shadowOffsetY=4;x.drawImage(se,-ss/2,-ss/2,ss,ss);
+    if(sk==='blank'){x.shadowColor='transparent';x.fillStyle='#efe4cc';x.font=`italic ${ss*.42}px 'Instrument Serif','Gowun Batang',serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(initialOf(d.f||''),0,4)}
+    x.restore()}catch(e){}
+  // 위: 십자수 문구
+  const st=document.createElement('div');st.className='xs';st.dataset.c='9';st.dataset.m='9';st.dataset.t=kind==='got'?'a letter for me':'a letter for you';
+  document.body.appendChild(st);stitchText(st);const svg=st.querySelector('svg');
+  if(svg){svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.style.color='';svg.querySelector('path').setAttribute('stroke','#ead9bf');
+    const si=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML));const w=Math.min(860,si.naturalWidth),h=w*si.naturalHeight/si.naturalWidth;x.drawImage(si,(W-w)/2,300-h/2,w,h)}
+  st.remove();
+  // 오려 붙인 merry christmas
+  const rows=[['m1','e','r1','r2','y'],['c','h','r3','i','s1','t','m2','a','s2']];let ty=430;
+  for(const r of rows){const ims=await Promise.all(r.map(q=>loadImg('img/title/'+q+'.webp')));const lh=r.length>5?96:120;
+    const ws=ims.map((im,i)=>lh*(CUT[r[i]]/118)*im.naturalWidth/im.naturalHeight);const gap=8,tw=ws.reduce((a,b)=>a+b,0)+gap*(r.length-1);let xx=(W-tw)/2;
+    ims.forEach((im,i)=>{const h=lh*(CUT[r[i]]/118);x.save();x.translate(xx+ws[i]/2,ty+lh/2);x.rotate((Math.random()-.5)*.14);x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=6;x.shadowOffsetY=3;x.drawImage(im,-ws[i]/2,-h/2,ws[i],h);x.restore();xx+=ws[i]+gap});ty+=lh+24}
+  // 아래 문구
+  x.fillStyle='#ead9bf';x.textAlign='center';x.textBaseline='alphabetic';
+  x.font=`60px 'Ansang','Nanum Pen Script',cursive`;x.fillText(kind==='got'?'연말 편지가 도착했어요':'연말 편지를 보냈어요',W/2,ey+eh+150);
+  x.font=`600 30px 'Archivo Narrow','Gowun Batang',sans-serif`;x.globalAlpha=.75;x.fillText('E W E M O   L E T T E R',W/2,H-360);
+  x.font=`30px 'Gowun Batang',serif`;x.fillText('나도 연말 편지 보내기 →',W/2,H-310);x.globalAlpha=1;
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+}
+async function shareStory(kind){
+  try{navigator.clipboard&&navigator.clipboard.writeText(STORY_URL+'?utm_source=instagram&utm_medium=story').catch(()=>{})}catch(e){}
+  let b=story.kind===kind?story.blob:null;if(!b)b=await (story.kind===kind&&story.p?story.p:storyPrep(kind,kind==='got'?{e:S.data.e,s:S.data.s,f:S.data.from}:{e:M.key,s:M.s,f:M.from}));
+  if(!b)return toast('이미지를 만들지 못했어요. 다시 눌러 주세요');
+  const file=new File([b],'ewemo-letter-story.jpg',{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    toast('인스타그램 → 스토리를 고르세요. 링크 스티커엔 복사된 주소를 붙여 넣으면 돼요');
+    try{await navigator.share({files:[file]})}catch(e){}
+  }else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ewemo-letter-story.jpg';document.body.appendChild(a);a.click();a.remove();
+    toast('스토리 이미지를 저장했어요. 인스타 스토리에서 올려 주세요 (주소도 복사됐어요)')}
+}
+$('#bStory').onclick=e=>{e.stopPropagation();shareStory('got')};
 async function openEnvelope(){
   if(S.state!=='idle')return;S.state='opening';bgmStart();$('#hint').style.opacity=0;
   const E=S.E,g=S.g;
@@ -997,7 +1048,7 @@ async function openEnvelope(){
   $('#tapread').style.top=Math.max(52,g.stackTop-40)+'px';
   $('#tapread').classList.add('on');$('#bReplay').classList.add('on');
   await sleep(1300);
-  if(!S.data.preview)$('#cta').classList.add('on');
+  if(!S.data.preview){$('#cta').classList.add('on');storyPrep('got',{e:S.data.e,s:S.data.s,f:S.data.from})}
 }
 function openLetter(){const m=$('#mInner');m.innerHTML='';m.appendChild(letterEl(S.data,{full:true}));$('#modal').classList.add('on');$('#tapread').classList.remove('on')}
 function openPhoto(src){const m=$('#mInner');m.innerHTML='';const p=document.createElement('div');p.className='print';const i=new Image();i.src=src;p.appendChild(i);m.appendChild(p);$('#modal').classList.add('on')}
