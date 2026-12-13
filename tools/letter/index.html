@@ -8,7 +8,7 @@
 <meta name="description" content="편지지를 고르고, 사진과 손글씨 편지를 넣어 봉투째 보내요. 이웨모 연말 편지">
 <meta property="og:title" content="편지가 도착했어요">
 <meta property="og:description" content="봉투를 눌러 열어 보세요 · 이웨모 연말 편지">
-<meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og.jpg">
+<meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og2.jpg">
 <meta property="og:url" content="https://ewemomag-afk.github.io/ewemo/tools/letter/">
 <meta name="theme-color" content="#4b5844">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -51,6 +51,11 @@ img{display:block;max-width:100%;-webkit-user-drag:none;user-select:none}
 .xs{letter-spacing:0!important;line-height:0}
 .xs .xst{display:block;overflow:visible;filter:drop-shadow(0 .5px 0 rgba(0,0,0,.25))}
 .hfoot a.xs{text-decoration:none}
+.hfoot a[href="#demo"]{position:relative;isolation:isolate}
+.hfoot a[href="#demo"]::before{content:'';position:absolute;left:-14px;right:-14px;top:50%;height:34px;transform:translateY(-50%);z-index:-1;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,236,190,.42),rgba(255,236,190,.14) 60%,transparent);animation:sglow 3.2s ease-in-out infinite}
+@keyframes sglow{0%,100%{opacity:.65}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hfoot a[href="#demo"]::before{animation:none}}
 .title .pre.xs{display:flex;justify-content:center;margin-bottom:.6em}
 .hfoot .lay{font-family:var(--ui);font-size:11.5px;letter-spacing:0;font-weight:400;border:1px dashed currentColor;border-radius:999px;padding:4px 10px;color:inherit}
 #home.tree .pick .cap{display:none}
@@ -290,6 +295,10 @@ a.mc:hover{transform:translateY(-1px)}
 <input id="fHw" type="file" accept="image/*" hidden>
 
 <script>
+/* 카카오톡 안 브라우저에서 편지를 '쓰려고' 열면 휴대폰 기본 브라우저로 넘김(사진 고르기가 갤러리로 바로 열리도록). 받은 편지 열기는 그대로 */
+(function(){try{var u=navigator.userAgent||'';if(/KAKAOTALK/i.test(u)&&!/[?&]l=/.test(location.search)&&location.hash!=='#demo'&&!sessionStorage.getItem('kx')){sessionStorage.setItem('kx','1');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}}catch(e){}})();
+</script>
+<script>
 /* ===== 설정 ===== */
 const SB={url:"https://lreypvsdlbkttndiblwe.supabase.co",key:"sb_publishable_0d3OZuoZIK-1F0d9yuWubw_PiRMN31i",bucket:"letters"};
 const KAKAO_KEY="c84a3c7fde0f9d22672a6dac8dac6fad";               // 카카오 JavaScript 키 (카카오 개발자 콘솔에서 발급, 사이트 도메인 등록 필요)
@@ -485,7 +494,7 @@ function expiryOf(d){const e=fromYmd(d||ymd(new Date()));e.setDate(e.getDate()+K
 function readLink(){
   const q=new URLSearchParams(location.search).get('l');const h=location.hash.slice(1);
   if(h.startsWith('demo')){const k=h.split('-')[1];return{demo:true,h:'a',s:'tree',e:DESIGNS.some(x=>x.k===k)?k:'nordic',to:'지민',from:'서준',d:ymd(new Date()),
-    letter:'sample/letter.webp',photos:['sample/p1.jpg','sample/p2.jpg']}}
+    letter:'sample/letter.webp',photos:['sample/s1.jpg','sample/s2.jpg','sample/s3.jpg']}}
   const raw=q||(h.startsWith('l=')?h.slice(2):null);if(!raw)return null;
   try{const o=JSON.parse(b64u.dec(raw));
     return{h:o.h,s:sealOk(o.s),e:DESIGNS.some(x=>x.k===o.e)?o.e:'kraft',to:o.t||'',from:o.f||'',d:o.d,letter:pubUrl(o.u+'/'+o.l),photos:(o.p||[]).map(p=>pubUrl(o.u+'/'+p))}}
@@ -891,7 +900,7 @@ async function shareKakao(){
   const url=await getUrl($('#bKakao'));if(!url)return;
   try{const K=await loadKakao();
     K.Share.sendDefault({objectType:'feed',content:{title:`${M.to}에게 편지가 도착했어요`,description:`${M.from?M.from+'의 ':''}연말 편지 · 봉투를 눌러 열어 보세요`,
-      imageUrl:new URL('img/og.jpg',location.href).href,imageWidth:800,imageHeight:420,link:{mobileWebUrl:url,webUrl:url}},
+      imageUrl:new URL('img/og2.jpg',location.href).href,imageWidth:800,imageHeight:420,link:{mobileWebUrl:url,webUrl:url}},
       buttons:[{title:'편지 열어 보기',link:{mobileWebUrl:url,webUrl:url}}]});
   }catch(e){
     if(navigator.share){try{await navigator.share({title:'편지가 도착했어요',text:`${M.to}에게 연말 편지가 도착했어요. 봉투를 눌러 열어 보세요`,url})}catch(_){}}
