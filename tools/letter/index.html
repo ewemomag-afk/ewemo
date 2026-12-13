@@ -8,7 +8,7 @@
 <meta name="description" content="편지지를 고르고, 사진과 손글씨 편지를 넣어 봉투째 보내요. 이웨모 연말 편지">
 <meta property="og:title" content="편지가 도착했어요">
 <meta property="og:description" content="봉투를 눌러 열어 보세요 · 이웨모 연말 편지">
-<meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og3.jpg">
+<meta property="og:image" content="https://ewemomag-afk.github.io/ewemo/tools/letter/img/og4.jpg">
 <meta property="og:url" content="https://ewemomag-afk.github.io/ewemo/tools/letter/">
 <meta name="theme-color" content="#4b5844">
 <link rel="preload" href="fonts/hand/ansang.woff2" as="font" type="font/woff2" crossorigin>
@@ -300,7 +300,7 @@ a.mc:hover{transform:translateY(-1px)}
 <script>
 /* 카카오톡 안 브라우저에서 편지를 '쓰려고' 열면 휴대폰 기본 브라우저로 넘김(사진 고르기가 갤러리로 바로 열리도록). 받은 편지 열기는 그대로 */
 (function(){var d=document.documentElement,ok=function(){d.classList.add('hf')};try{document.fonts.load("22px Ansang","봉투를 눌러 열어 보세요").then(ok,ok)}catch(e){ok()}setTimeout(ok,2500)})();
-(function(){try{var u=navigator.userAgent||'';if(/KAKAOTALK/i.test(u)&&!/[?&]l=/.test(location.search)&&location.hash!=='#demo'&&!sessionStorage.getItem('kx')){sessionStorage.setItem('kx','1');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}}catch(e){}})();
+(function(){try{var u=navigator.userAgent||'';if(/KAKAOTALK/i.test(u)&&!/[?&]l=/.test(location.search)&&location.hash.indexOf('#demo')!==0&&!sessionStorage.getItem('kx')){sessionStorage.setItem('kx','1');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}}catch(e){}})();
 </script>
 <script>
 /* ===== 설정 ===== */
@@ -904,7 +904,7 @@ async function shareKakao(){
   const url=await getUrl($('#bKakao'));if(!url)return;
   try{const K=await loadKakao();
     K.Share.sendDefault({objectType:'feed',content:{title:`${M.to}에게 편지가 도착했어요`,description:`${M.from?M.from+'의 ':''}연말 편지 · 봉투를 눌러 열어 보세요`,
-      imageUrl:new URL('img/og3.jpg',location.href).href,imageWidth:800,imageHeight:420,link:{mobileWebUrl:url,webUrl:url}},
+      imageUrl:new URL('img/og4.jpg',location.href).href,imageWidth:800,imageHeight:420,link:{mobileWebUrl:url,webUrl:url}},
       buttons:[{title:'편지 열어 보기',link:{mobileWebUrl:url,webUrl:url}}]});
   }catch(e){
     if(navigator.share){try{await navigator.share({title:'편지가 도착했어요',text:`${M.to}에게 연말 편지가 도착했어요. 봉투를 눌러 열어 보세요`,url})}catch(_){}}
@@ -992,8 +992,7 @@ function openLetter(){const m=$('#mInner');m.innerHTML='';m.appendChild(letterEl
 function openPhoto(src){const m=$('#mInner');m.innerHTML='';const p=document.createElement('div');p.className='print';const i=new Image();i.src=src;p.appendChild(i);m.appendChild(p);$('#modal').classList.add('on')}
 $('#mClose').onclick=()=>$('#modal').classList.remove('on');
 $('#modal').onclick=e=>{if(e.target.id==='modal'||e.target.id==='mInner')$('#modal').classList.remove('on')};
-$('#scene').addEventListener('click',e=>{if(S.state!=='idle')return;const r=S.E.el.getBoundingClientRect();
-  if(e.clientY>r.top+S.g.EH*.35&&e.clientY<r.bottom+50)openEnvelope()});
+$('#scene').addEventListener('click',e=>{if(S.state!=='idle')return;if(e.target.closest('button,a'))return;openEnvelope()});
 $('#bReplay').onclick=e=>{e.stopPropagation();$('#modal').classList.remove('on');playScene()};
 async function startScene(data,preview){
   S.data=data;setHand(data.h);hideAll();$('#scene').classList.remove('hidden');$('#gone').classList.add('hidden');
