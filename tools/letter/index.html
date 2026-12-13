@@ -578,11 +578,13 @@ function buildCut(mode){
   rows.forEach(r=>{const d=document.createElement('div');d.className='rw';
     r.forEach(k=>{const im=new Image();im.src='img/title/'+k+'.webp';im.alt='';im.dataset.r=rnd(-6,6).toFixed(1);
       im.style.setProperty('--s',(CUT[k]/118).toFixed(3));im.style.setProperty('--r',im.dataset.r+'deg');im.style.setProperty('--y',rnd(-4,4).toFixed(1)+'%');
-      if(!reduce){im.classList.add('in');im.style.animationDelay=(n++*F*.6)+'ms'}d.appendChild(im)});h.appendChild(d)});
+      if(!reduce){im.classList.add('in');im.style.animationDelay=(n++*F*.6)+'ms';
+        /* 등장 애니가 끝나면 지움: 아이폰(사파리)에서 들썩임 때마다 애니가 다시 돌아 글자가 반투명하게 보이던 문제 */
+        im.addEventListener('animationend',()=>{im.classList.remove('in');im.style.animationDelay=''},{once:true})}d.appendChild(im)});h.appendChild(d)});
   clearInterval(cutT);if(reduce)return;
   // 스톱모션처럼 글자들이 아주 조금씩 들썩임
   cutT=setInterval(()=>{if($('#home').classList.contains('hidden'))return;
-    document.querySelectorAll('#cut img').forEach(im=>{if(Math.random()<.35)im.style.setProperty('--r',(+im.dataset.r+rnd(-1.6,1.6)).toFixed(1)+'deg')})},F*2);
+    document.querySelectorAll('#cut img:not(.in)').forEach(im=>{if(Math.random()<.35)im.style.setProperty('--r',(+im.dataset.r+rnd(-1.6,1.6)).toFixed(1)+'deg')})},F*2);
 }
 function wiggle(b){b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig')}
 let idleT=null;
